@@ -16,6 +16,7 @@ caps and renders. Like everything in Muninn it never raises into a turn.
 """
 from __future__ import annotations
 
+import uuid
 from datetime import datetime
 from typing import Optional
 
@@ -48,6 +49,7 @@ class Note(BaseModel):
 
 
 class Moment(BaseModel):
+    id: str = Field(default_factory=lambda: uuid.uuid4().hex)   # so a UI can review and remove one
     at: int = 0                           # message index of the reply
     emotion: str = ""
     delta: dict = {}                      # axis -> change this turn
