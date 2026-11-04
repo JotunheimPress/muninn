@@ -80,3 +80,12 @@ def test_non_auto_notes_outlast_extracted_ones():
     E.add_notes(mem, [f"extracted {i}" for i in range(E.MAX_NOTES + 3)])
     assert mem.notes[0].text == "Wren completed the quest for Hesk" and mem.notes[0].origin == "quest"
     assert len(mem.notes) == E.MAX_NOTES
+
+
+def test_role_titles():
+    pairs = [("i", "Captain Imra"), ("a", "Lord Ashcombe"), ("g", "Sir Gareth"), ("h", "Magistrate Holt")]
+    assert names.mentioned("The captain wrestles the wheel.", pairs) == ["i"]
+    assert names.mentioned("The lord's guards close the doors.", pairs) == ["a"]
+    assert names.mentioned("Holt frowns. The sir is late.", pairs) == ["h"]        # no "the sir"
+    assert names.mentioned("Captain Imra and Gareth", pairs) == ["i", "g"]
+    assert names.mentioned("I captain my own ship.", pairs) == []                  # needs "the"

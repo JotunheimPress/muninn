@@ -14,13 +14,24 @@ TITLES = {"sir", "lord", "lady", "dame", "master", "mistress", "captain", "broth
           "sister", "father", "mother", "king", "queen", "prince", "princess", "doctor",
           "dr", "old", "young", "the", "of"}
 
+# Titles that also work as "the <title>" for the one person holding them: "the
+# captain" is Captain Imra. Honorifics like Sir or Dame don't ("the sir").
+ROLE_TITLES = {"captain", "lord", "lady", "king", "queen", "prince", "princess", "doctor",
+               "master", "mistress", "abbot", "abbess", "magistrate", "sergeant", "commander",
+               "general", "baron", "baroness", "duke", "duchess", "count", "countess", "chief"}
+
 _SENTENCE = re.compile(r"[^.!?\n]+(?:[.!?]+['\"’”]*|\n|$)")
 
 
 def pattern(name: str) -> re.Pattern:
-    """Whole-word match for the full name or any untitled part of it of 3+ letters."""
-    parts = [w for w in re.findall(r"[\w'-]+", name) if w.lower() not in TITLES and len(w) >= 3]
+    """Whole-word match for the full name, any untitled part of it of 3+ letters, and
+    "the <title>" when the name starts with a role title ("the captain")."""
+    words = re.findall(r"[\w'-]+", name)
+    parts = [w for w in words if w.lower() not in TITLES and w.lower() not in ROLE_TITLES
+             and len(w) >= 3]
     alts = [re.escape(name)] + [re.escape(w) for w in parts]
+    if words and words[0].lower() in ROLE_TITLES and len(words) > 1:
+        alts.append(r"the\s+" + re.escape(words[0]))
     # Apostrophes are boundaries: a name right after an opening quote ('Ivo, …) or
     # with a possessive (Ivo's eyes) must match. Treating ' as part of a word missed
     # both, which dropped a confession from the witness's own memory.
