@@ -10,6 +10,102 @@ multi-axis relationship engine. What a memory *says* (the fold prompts, what cou
 companion vs. an assistant vs. a narrator) stays in each app, and later moves into per-use-case
 profiles here. Design and roadmap: `../companion/MEMORY_CORE_PLAN.md`.
 
+## Architecture
+
+Muninn is a library, not a service: no server, no database, no model of its own. A host app
+(Pantheon, Rhapsode, or any AI app that needs a character to remember) keeps four things to itself
+and hands Muninn only what each call needs.
+
+```mermaid
+flowchart LR
+    subgraph HOST["Host app: Pantheon, Rhapsode, or any AI app with memory"]
+        direction TB
+        LLM["LLM client<br/>generate_answer<br/>generate_answer_full"]
+        POLICY["Prompts and policy<br/>what a memory says,<br/>what counts as a fact"]
+        STORE[("App storage<br/>JSON files, sessions, SQLite")]
+        BUILD["Prompt builder<br/>system block, history,<br/>trailing notes"]
+    end
+
+    subgraph MUNINN["Muninn"]
+        direction TB
+        subgraph PROMPT["Prompt time: every turn"]
+            CTX["context<br/>window size, fit_history"]
+            RECALL["recall<br/>index_search, recall_block"]
+            REL["relationship<br/>descriptor, boundary_note"]
+        end
+        subgraph WRITE["Write time: after the reply"]
+            FOLD["fold<br/>fold_chunks, fold_budget"]
+            TEXT["text<br/>strip_reasoning"]
+            SUM["summary<br/>finish, join, repair_stand"]
+            CHK["checks<br/>clean_memory, keep_facts"]
+            FACTS["facts<br/>dedupe_facts"]
+            UPD["relationship.update<br/>recall.index_add"]
+        end
+        subgraph SHARED["Shared vocabulary"]
+            EMO["emotion<br/>labels, valence_of"]
+            MOD["models<br/>Relationship, RelationshipPreset"]
+            EMB["embeddings<br/>BGE-small, ONNX, CPU, optional"]
+        end
+    end
+
+    BUILD --> CTX
+    BUILD --> RECALL
+    BUILD --> REL
+    LLM --> TEXT
+    POLICY --> FOLD
+    FOLD --> SUM
+    SUM --> CHK
+    CHK --> FACTS
+    RECALL --> EMB
+    FACTS --> EMB
+    REL --> MOD
+    UPD --> EMO
+    CHK -. "clean notes and facts, returned" .-> STORE
+    UPD -. "updated relationship, returned" .-> STORE
+```
+
+Solid arrows are calls. Dotted arrows are results Muninn hands back, which the app saves.
+Muninn never calls back into the app, and it never reads or writes app storage itself. The only file it touches is the recall index, at a path the app
+passes in. Everything the app owns goes in as an argument: the transcript renderer
+(`fold_chunks(render=…)`), the model call (`repair_stand(generate=…)`), the fold prompt
+(`clean_memory(prompt=…)`), and the names (`descriptor(rel, char, user)`).
+
+### One chat turn
+
+```mermaid
+sequenceDiagram
+    participant U as User
+    participant A as Host app
+    participant M as Muninn
+    participant L as LLM backend
+    participant S as App storage
+
+    U->>A: message
+    A->>S: load session, memory, relationship
+    A->>M: recall.index_search(index, message)
+    M-->>A: relevant past turns, or none
+    A->>M: relationship.descriptor and boundary_note
+    A->>M: context.fit_history(system block, history, window, reserve)
+    M-->>A: history trimmed oldest-first to fit
+    A->>L: chat request (streamed)
+    L-->>U: reply
+    A->>M: emotion.valence_of, relationship.update
+    A->>S: save the turn and the relationship
+    Note over A,M: then a background memory job, never blocking the reply
+    A->>M: fold.fold_chunks(turns to fold, render, budget)
+    loop each context-sized pass
+        A->>L: generate_answer_full(fold prompt + transcript)
+        L-->>A: text, truncated
+        A->>M: text.strip_reasoning (inside the LLM client)
+        A->>M: summary.finish, checks.clean_memory
+        opt no "Where things stand" line
+            A->>L: summary.repair_stand, one short call
+        end
+    end
+    A->>M: checks.keep_facts, facts.dedupe_facts, recall.index_add
+    A->>S: save summary, facts, index
+```
+
 ## Rules
 
 - **No imports from either app.** The apps import Muninn, never the other way round. Anything an
@@ -42,6 +138,69 @@ profiles here. Design and roadmap: `../companion/MEMORY_CORE_PLAN.md`.
 
 The mechanics and the reasons behind every constant are documented in Pantheon's `MEMORY.md`,
 `RELATIONSHIP.md` and `PROMPT_BUDGET.md`, and in the comments that moved with the code.
+
+## Plugging in an app
+
+An app needs four things:
+
+1. **An LLM client** with `async generate_answer(prompt, params) -> str`, returning
+   `text.strip_reasoning(raw)`. Optionally it also has
+   `async generate_answer_full(prompt, params) -> (str, bool)`, whose second value is "the
+   reply used its whole `max_length`". With KoboldCPP, read that from `completion_tokens`, not
+   `finish_reason`.
+2. **A transcript renderer**: `render(messages) -> str`, one `Name: text` line per turn. The
+   pasted-transcript check reads speaker names from those labels.
+3. **Its own storage.** Muninn returns values; the app decides where they live. `Relationship` is
+   a pydantic model, so `model_dump_json()` is its on-disk format.
+4. **Its own prompts.** The fold and fact prompts are the app's. Pass them to `clean_memory` /
+   `keep_facts` so echoed rules can be recognised.
+
+A minimal integration (`tests/test_readme_example.py` runs this block, so it stays correct):
+
+```python
+from muninn import checks, context, fold, recall, relationship, summary
+
+FOLD_PROMPT = ("Write the memory of this conversation as compact notes in the past tense. "
+               "End with ONE line that starts \"Where things stand:\".")
+
+
+def build_prompt(system, history, rel, user_text, index_path, window, max_tokens):
+    """Prompt time: memory and relationship into the system block, then fit the window."""
+    hits = recall.index_search(index_path, user_text)            # [] without the embedder
+    parts = [system, relationship.descriptor(rel, "Mira", "Eli"), recall.recall_block(hits, 600)]
+    fixed = [{"role": "system", "content": "\n\n".join(p for p in parts if p)}]
+    kept, dropped = context.fit_history(fixed, history, window, context.reply_reserve(max_tokens))
+    return fixed + kept, dropped
+
+
+async def fold_memory(llm, turns, start, upto, render, window, previous=""):
+    """Write time: fold turns [start, upto) into the rolling summary, pass by pass."""
+    memory, done = previous, start
+    for end, transcript in fold.fold_chunks(turns, start, upto, render, fold.fold_budget(window)):
+        text, cut = await llm.generate_answer_full(
+            f"{FOLD_PROMPT}\n\nExisting memory:\n{memory}\n\nNew events:\n{transcript}",
+            {"max_length": 400})
+        notes, stand = summary.finish(text, cut)
+        notes, _junk = checks.clean_memory(notes, transcript=transcript, prompt=FOLD_PROMPT)
+        if stand is None:
+            stand = await summary.repair_stand(llm.generate_answer, transcript, "Mira and Eli")
+        if not (notes or stand):
+            break                                   # failed pass: keep what landed, retry later
+        memory, done = summary.join(notes, stand), end
+    return memory, done                             # store both; `done` is the high-water mark
+```
+
+After each reply, move the relationship with the reply's emotion,
+`relationship.update(rel, emotion)`, and index the user's own turns for recall:
+`recall.index_add(index_path, [{"text": …, "kind": "turn"}])`.
+
+### Who uses what today
+
+| Module | Pantheon | Rhapsode |
+|---|---|---|
+| `text`, `summary`, `checks` | ✅ | ✅ |
+| `context`, `fold`, `recall`, `facts`, `embeddings` | ✅ | planned: token-fitted history, chunked folds |
+| `relationship`, `models`, `emotion` | ✅ | planned: still its own copy in `services/relationship.py` |
 
 ## Using it
 
