@@ -40,9 +40,10 @@ def message_tokens(m: dict) -> int:
     return tokens(m.get("content") or "") + MESSAGE_OVERHEAD
 
 
-def reply_reserve(max_tokens: int | None) -> int:
-    """Room the reply needs. The continue round re-sends the reply as a prefill."""
-    return int(max_tokens or 220) + CONTINUE_TOKENS + SAFETY_TOKENS
+def reply_reserve(max_tokens: int | None, continue_rounds: int = 1) -> int:
+    """Room the reply needs. Each continue round re-sends the reply so far as a prefill
+    and may add CONTINUE_TOKENS more: Pantheon's client runs one round, Rhapsode's three."""
+    return int(max_tokens or 220) + CONTINUE_TOKENS * max(0, continue_rounds) + SAFETY_TOKENS
 
 
 def fit_history(fixed: list[dict], history: list[dict], limit: int,

@@ -60,3 +60,8 @@ def test_matches_pre_move_pantheon():
 
 def test_dedupe_default_threshold_is_pantheons():
     assert facts.DEDUPE_SIM == 0.86
+
+
+def test_reply_reserve_counts_each_continue_round():
+    assert context.reply_reserve(1400, continue_rounds=3) == 1400 + 3 * context.CONTINUE_TOKENS + context.SAFETY_TOKENS
+    assert context.reply_reserve(220) == context.reply_reserve(220, continue_rounds=1)
