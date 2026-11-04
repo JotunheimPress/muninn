@@ -13,6 +13,7 @@ Modules:
   models        Relationship, RelationshipPreset
   relationship  the multi-axis relationship engine, descriptor and boundary note
   summary       the rolling summary's closing "Where things stand:" line, kept through the token cap
+  checks        drop non-memory lines: task talk, echoed prompt rules, pasted transcript
   text          strip_reasoning: only the answer from a model's output, before it is stored
 """
 __version__ = "0.1.0"

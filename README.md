@@ -37,6 +37,7 @@ profiles here. Design and roadmap: `../companion/MEMORY_CORE_PLAN.md`.
 | `models` | `Relationship`, `RelationshipPreset` (on-disk format: keep fields stable) | Pantheon `models/schema.py` |
 | `relationship` | axes, stages, intimacy ladder, `Pronouns`, `descriptor`, `boundary_note`, milestones | Pantheon `services/relationship.py` |
 | `summary` | the closing `Where things stand:` line: drop a cut-off last line, keep exactly one stand line last, repair it with one short call when missing | new |
+| `checks` | `clean_memory` / `keep_facts`: drop task talk, whole-line italic asides, echoed prompt rules and pasted transcript from a memory pass; the stand line is never touched | new |
 | `text` | `strip_reasoning`: the answer only, no reasoning or template tags (used by both apps' `generate_answer`) | new |
 
 The mechanics and the reasons behind every constant are documented in Pantheon's `MEMORY.md`,
