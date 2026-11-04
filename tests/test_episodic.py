@@ -72,3 +72,11 @@ def test_render_fits_the_budget_dropping_oldest_notes_first():
     small = E.render(mem, "Hesk", "Wren", budget=150)
     assert len(small) <= 150 and "salt debt" not in small
     assert E.render(E.PersonMemory(), "Hesk", "Wren") == "" and E.render(None, "Hesk", "Wren") == ""
+
+
+def test_non_auto_notes_outlast_extracted_ones():
+    mem = E.PersonMemory()
+    E.add_notes(mem, ["Wren completed the quest for Hesk"], origin="quest")
+    E.add_notes(mem, [f"extracted {i}" for i in range(E.MAX_NOTES + 3)])
+    assert mem.notes[0].text == "Wren completed the quest for Hesk" and mem.notes[0].origin == "quest"
+    assert len(mem.notes) == E.MAX_NOTES

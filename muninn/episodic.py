@@ -42,7 +42,8 @@ def _now() -> str:
 
 class Note(BaseModel):
     text: str
-    origin: str = "auto"                  # "auto" (extracted) | "user" (hand-written)
+    origin: str = "auto"                  # "auto" (extracted) | "user" (hand-written) | an app's
+                                          # own kind, e.g. "quest"; only "auto" is evicted first
     created_at: str = Field(default_factory=_now)
 
 
@@ -93,13 +94,17 @@ def record_moment(mem: PersonMemory, before: dict, after: Relationship, *, emoti
     return m
 
 
-def add_notes(mem: PersonMemory, candidates: list[str]) -> list[str]:
+def add_notes(mem: PersonMemory, candidates: list[str], origin: str = "auto") -> list[str]:
     """Add new notes (deduped against what is stored, semantically when the embedder
-    is there), evicting the oldest auto notes over MAX_NOTES. Returns what was added."""
+    is there), evicting the oldest auto notes over MAX_NOTES. Returns what was added.
+
+    `origin` other than "auto" (a hand-written note, a recorded quest outcome) is only
+    evicted when no auto note is left: a fact the app knows for certain must not be
+    pushed out by one a model extracted."""
     clean = [" ".join(c.split())[:NOTE_MAX_CHARS] for c in candidates if c and c.strip()]
     new = facts.dedupe_facts(clean, [n.text for n in mem.notes])
     for t in new:
-        mem.notes.append(Note(text=t))
+        mem.notes.append(Note(text=t, origin=origin))
     while len(mem.notes) > MAX_NOTES:
         auto = next((i for i, n in enumerate(mem.notes) if n.origin == "auto"), 0)
         mem.notes.pop(auto)
