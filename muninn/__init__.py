@@ -12,5 +12,6 @@ Modules:
   emotion       emotion label sets and valence
   models        Relationship, RelationshipPreset
   relationship  the multi-axis relationship engine, descriptor and boundary note
+  text          strip_reasoning: only the answer from a model's output, before it is stored
 """
 __version__ = "0.1.0"

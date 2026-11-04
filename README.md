@@ -36,6 +36,7 @@ profiles here. Design and roadmap: `../companion/MEMORY_CORE_PLAN.md`.
 | `emotion` | core 8 / full 28 labels, `EMOTION_VALENCE`, `valence_of` | Pantheon `services/expressions.py` |
 | `models` | `Relationship`, `RelationshipPreset` (on-disk format: keep fields stable) | Pantheon `models/schema.py` |
 | `relationship` | axes, stages, intimacy ladder, `Pronouns`, `descriptor`, `boundary_note`, milestones | Pantheon `services/relationship.py` |
+| `text` | `strip_reasoning`: the answer only, no reasoning or template tags (used by both apps' `generate_answer`) | new |
 
 The mechanics and the reasons behind every constant are documented in Pantheon's `MEMORY.md`,
 `RELATIONSHIP.md` and `PROMPT_BUDGET.md`, and in the comments that moved with the code.
