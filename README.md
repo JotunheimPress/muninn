@@ -45,14 +45,16 @@ The mechanics and the reasons behind every constant are documented in Pantheon's
 
 ## Using it
 
-Images get Muninn from a pinned commit (`MUNINN_REF` in each app's Containerfile) or from a local
-checkout via `--build-context muninn-src=../muninn` (Pantheon's `run-podman.sh` uses the sibling
-checkout automatically when present). Host dev:
+This repository is **private** (`JotunheimPress/muninn`), so app images are built from a checkout
+next to the app: `../muninn`, passed as `--build-context muninn-src=../muninn` by each app's
+`run-podman.sh` and as `additional_contexts` in its `compose.yaml`. `MUNINN_REF` in each
+Containerfile records the Muninn commit that app was tested with (and is the fallback clone,
+which needs a credential). Host dev:
 
 ```bash
 uv pip install --python <app>/.venv/bin/python -e ../muninn        # [embed] extra for recall
 <app>/.venv/bin/python -m pytest -q ../muninn/tests
 ```
 
-When a change here should reach an app's image built from GitHub, push Muninn and bump that app's
-`MUNINN_REF`.
+When an app moves to a newer Muninn, bump its `MUNINN_REF` in the same commit, and push Muninn
+first.
