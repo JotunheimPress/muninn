@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "muninn"
+version = "0.1.0"
+description = "Shared character memory for Pantheon and Rhapsode: context budgeting, memory folds, recall, relationships."
+requires-python = ">=3.12"
+dependencies = [
+    "numpy>=1.26",
+    "pydantic>=2",
+]
+
+[project.optional-dependencies]
+# Semantic recall + semantic dedupe. Without these (or without the baked model
+# files) both degrade to "no recall" and string-level dedupe.
+embed = ["onnxruntime>=1.17", "tokenizers>=0.15"]
+test = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["muninn"]

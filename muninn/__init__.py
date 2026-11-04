@@ -1,0 +1,16 @@
+"""Muninn — shared character memory for Pantheon and Rhapsode.
+
+Named for Odin's raven of memory. Pure Python with no imports from either app:
+the apps import Muninn, never the other way round.
+
+Modules:
+  context       the context window: effective size, token estimate, history fit
+  fold          splitting a range of turns into context-sized fold passes
+  recall        embedding index per scope + the margin-gated relevance search
+  facts         semantic dedupe of candidate facts
+  embeddings    local BGE-small ONNX/CPU sentence embeddings (optional extra)
+  emotion       emotion label sets and valence
+  models        Relationship, RelationshipPreset
+  relationship  the multi-axis relationship engine, descriptor and boundary note
+"""
+__version__ = "0.1.0"
