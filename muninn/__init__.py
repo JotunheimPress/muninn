@@ -12,6 +12,8 @@ Modules:
   emotion       emotion label sets and valence
   models        Relationship, RelationshipPreset
   relationship  the multi-axis relationship engine, descriptor and boundary note
+  names         finding characters in text: whole words, titles skipped
+  episodic      what one character remembers about another: moments and notes
   summary       the rolling summary's closing "Where things stand:" line, kept through the token cap
   checks        drop non-memory lines: task talk, echoed prompt rules, pasted transcript
   text          strip_reasoning: only the answer from a model's output, before it is stored

@@ -132,6 +132,8 @@ sequenceDiagram
 | `emotion` | core 8 / full 28 labels, `EMOTION_VALENCE`, `valence_of` | Pantheon `services/expressions.py` |
 | `models` | `Relationship`, `RelationshipPreset` (on-disk format: keep fields stable) | Pantheon `models/schema.py` |
 | `relationship` | axes, stages, intimacy ladder, `Pronouns`, `descriptor`, `boundary_note`, milestones | Pantheon `services/relationship.py` |
+| `names` | finding characters in text: whole words, titles skipped (`mentioned`, `lines_about`) | new |
+| `episodic` | what one character remembers about another: `Moment`s (sharp relationship changes, no model call) and `Note`s (app-extracted), recorded, capped and rendered (`PersonMemory`, `record_moment`, `add_notes`, `render`) | new |
 | `summary` | the closing `Where things stand:` line: drop a cut-off last line, keep exactly one stand line last, repair it with one short call when missing | new |
 | `checks` | `clean_memory` / `keep_facts`: drop task talk, whole-line italic asides, echoed prompt rules and pasted transcript from a memory pass; the stand line is never touched | new |
 | `text` | `strip_reasoning`: the answer only, no reasoning or template tags (used by both apps' `generate_answer`) | new |
@@ -199,8 +201,10 @@ After each reply, move the relationship with the reply's emotion,
 | Module | Pantheon | Rhapsode |
 |---|---|---|
 | `text`, `summary`, `checks` | ✅ | ✅ |
-| `context`, `fold`, `recall`, `facts`, `embeddings` | ✅ | planned: token-fitted history, chunked folds |
-| `relationship`, `models`, `emotion` | ✅ | planned: still its own copy in `services/relationship.py` |
+| `context`, `fold`, `facts` | ✅ | ✅ |
+| `relationship`, `models`, `emotion` | ✅ | ✅ (with `emotion.normalize` for per-NPC reads) |
+| `names`, `episodic` | planned: relationship grounding | ✅ NPC memory |
+| `recall`, `embeddings` | ✅ | not yet: needs the embedding model in its image |
 
 ## Using it
 
