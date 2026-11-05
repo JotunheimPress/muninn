@@ -47,6 +47,37 @@ def bullets(text: str) -> list[str]:
     return out
 
 
+# A note is one short statement about people and events. What a model writes around
+# its list on a fold pass, read from the outputs (Pantheon eval, 2026-11-05):
+NOTE_MAX_CHARS = 200                                   # longer = a reasoning paragraph
+_TAG = re.compile(r"</?\s*[a-z_]{2,20}\s*>", re.I)       # "</assinking>", "<think>"
+_DIALOGUE = re.compile(r"^[^:\n]{1,40}:\s*[\"“*]")         # 'Mira: "Do you have any pets?"'
+_META = re.compile(
+    r"\b(?:these are|this is|nothing (?:else |more )?(?:needs|to add|new)|new (?:facts?|information|events)"
+    r"|(?:the|these|this) (?:new )?(?:events?|conversation|transcript|statements?|facts?|information) "
+    r"(?:contains?|reveals?|shows?|includes?|mentions?|are|is)"
+    r"|(?:statements?|facts?|information|things?) (?:about (?:herself|himself|themselves|her|his|their) "
+    r"(?:life|lives)|that (?:stay|remain)s? true)"
+    r"|needs? to be (?:added|recorded|inferred|interpreted)|previously in the memory"
+    r"|explicit(?:ly)? (?:statements?|stated))\b", re.I)
+
+
+def is_note(line: str) -> bool:
+    """A line a fold pass may store: not a tag, a dialogue line, talk about the task
+    ("These are all new facts…", "Here are Priya's statements that stay true:"), a
+    heading (ends with a colon) or a paragraph."""
+    t = line.strip()
+    return bool(t) and not (
+        len(t) > NOTE_MAX_CHARS or _TAG.search(t) or _DIALOGUE.match(t)
+        or _META.search(t) or t.endswith(":"))
+
+
+def notes(text: str) -> tuple[list[str], list[str]]:
+    """(notes, dropped lines) of a fold pass's answer."""
+    items = bullets(text)
+    return [b for b in items if is_note(b)], [b for b in items if not is_note(b)]
+
+
 def render(items: list[str]) -> str:
     return "\n".join(f"- {b}" for b in items)
 
@@ -74,13 +105,27 @@ def review_prompt(items: list[str]) -> str:
     return "\n".join(f"{i}. {b}" for i, b in enumerate(items, 1))
 
 
-def parse_drops(answer: str, n: int) -> set[int]:
-    """0-based indexes named in a review answer ("3, 5", "Drop: 2 and 7", "NONE").
+_DELETE_LINE = re.compile(r"^\W*delete\W*:\s*(.*)$", re.I)
+_ONLY_NUMBERS = re.compile(r"^[\d\s,;&and–-]+$", re.I)
 
-    Only numbers 1..n count; ranges are read ("2-4"). Returns an empty set for
-    NONE, for an unreadable answer, or for one that would delete more than
-    MAX_DROP_SHARE of the list."""
-    if not answer or n <= 0 or says_none(answer):
+
+def parse_drops(answer: str, n: int) -> set[int]:
+    """0-based indexes named in a review answer's last "DELETE: 3, 5" line.
+
+    Models reason before answering, and the reasoning is full of bullet numbers,
+    including the ones to keep ("1 should go because 5 says the trip is off"):
+    reading every number in the text deleted the cancellation along with the plan.
+    So only the last DELETE line counts, or an answer that is nothing but numbers.
+    Only numbers 1..n count; ranges are read ("2-4"). Empty for NONE, for an answer
+    with no such line, or for one that would delete more than MAX_DROP_SHARE."""
+    if not answer or n <= 0:
+        return set()
+    lines = [m.group(1) for m in map(_DELETE_LINE.match, answer.splitlines()) if m]
+    if lines:
+        answer = lines[-1]
+    elif not _ONLY_NUMBERS.match(answer.strip()):
+        return set()
+    if says_none(answer):
         return set()
     picked: set[int] = set()
     for a, b in re.findall(r"\b(\d{1,3})(?:\s*[-–]\s*(\d{1,3}))?\b", answer):
