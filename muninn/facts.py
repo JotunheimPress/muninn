@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
-from typing import Optional
+from typing import Optional, Sequence
 
 from muninn import embeddings
 
@@ -26,11 +26,19 @@ DEDUPE_SIM = 0.86    # cosine above this against an existing fact -> drop
 # only is rare across the store, by document frequency. That was tuned on 7,651 rows;
 # a Muninn store holds 8-40, where almost every word is rare, so it would veto every
 # reword. What the bad merges above have in common is a SUBSTITUTED name, place or
-# number, so that is the test: each side has a name-like token the other lacks.
+# number, so that is the test: each side has a name, or a number, the other lacks.
 # Lowercase substitutions ("peanuts" / "shellfish") are not caught; that needs
 # meaning, which is the embedding's job.
+#
+# Which capitalised words are names comes from the store, not the sentence: a word
+# is a name when some text shows it capitalised mid-sentence and none shows it in
+# lowercase. A sentence opener alone ("Possibly…", "Dawn.") proves nothing, and
+# "Old Bess" next to "the old bridge" makes "Old" a plain word. Numbers conflict
+# only with numbers, so "eight years" / "8 years" is a reword. Measured on the
+# Rocinante eval stores (2026-11-06): the capitalisation-only rule fired on 22
+# near-duplicate pairs, about 17 of them wrongly; this one fires on 5.
 
-_TOKEN = re.compile(r"[A-Za-zÀ-ɏ][\wÀ-ɏ'’-]*|\d[\d.,:/-]*")
+_TOKEN = re.compile(r"[A-Za-zÀ-ɏ][\wÀ-ɏ'’-]*|\d[\d.,:/-]*|[.!?:;\n]")
 _POSSESSIVE = re.compile(r"['’]s?$")
 # Capitalised words that are not names: sentence openers and pronouns a fact starts with.
 _NOT_NAMES = {
@@ -42,17 +50,41 @@ _NOT_NAMES = {
 _SAME_STEM = 4       # name-like tokens sharing this many leading letters are one word ("Plans"/"Planned")
 
 
-def _name_like(text: str) -> set[str]:
-    out = set()
+def _tokens(text: str):
+    """(token, opens_a_sentence) with possessives stripped; punctuation only marks starts."""
+    start = True
     for t in _TOKEN.findall(text or ""):
-        t = _POSSESSIVE.sub("", t)
-        if not t:
+        if t in ".!?:;\n":
+            start = True
             continue
+        t = _POSSESSIVE.sub("", t)
+        if t:
+            yield t, start
+            start = False
+
+
+def known_names(corpus: Sequence[str]) -> set[str]:
+    """Lowercased words the texts show capitalised mid-sentence and never in lowercase."""
+    caps, lower = set(), set()
+    for text in corpus:
+        for t, start in _tokens(text):
+            if t[0].isdigit():
+                continue
+            if t[0].islower():
+                lower.add(t.lower())
+            elif not start and t.lower() not in _NOT_NAMES:
+                caps.add(t.lower())
+    return caps - lower
+
+
+def _parts(text: str, known: set[str]) -> tuple[set[str], set[str]]:
+    names, numbers = set(), set()
+    for t, _ in _tokens(text):
         if t[0].isdigit():
-            out.add(t.rstrip(".,:/-"))
-        elif t[0].isupper() and t.lower() not in _NOT_NAMES:
-            out.add(t.lower())
-    return out
+            numbers.add(t.rstrip(".,:/-"))
+        elif t[0].isupper() and t.lower() in known:
+            names.add(t.lower())
+    return names, numbers
 
 
 def _unmatched(mine: set[str], theirs: set[str]) -> set[str]:
@@ -66,11 +98,18 @@ def _unmatched(mine: set[str], theirs: set[str]) -> set[str]:
     return {a for a in mine if not any(same(a, b) for b in theirs)}
 
 
-def veto(a: str, b: str) -> bool:
+def _veto(a: str, b: str, known: set[str]) -> bool:
+    na, xa = _parts(a, known)
+    nb, xb = _parts(b, known)
+    return ((bool(_unmatched(na, nb)) and bool(_unmatched(nb, na)))
+            or (bool(xa - xb) and bool(xb - xa)))
+
+
+def veto(a: str, b: str, corpus: Sequence[str] = ()) -> bool:
     """True when `a` and `b` name different people, places or numbers, so they are
-    two facts however similar the sentences are."""
-    na, nb = _name_like(a), _name_like(b)
-    return bool(_unmatched(na, nb)) and bool(_unmatched(nb, na))
+    two facts however similar the sentences are. `corpus` (the store) teaches which
+    capitalised words are names; `a` and `b` always count toward it."""
+    return _veto(a, b, known_names([*corpus, a, b]))
 
 
 # --- lexical similarity (no embedder) -----------------------------------------------------
@@ -136,6 +175,7 @@ def match_facts(candidates: list[str], existing: list[str], threshold: float = D
     for i, e in enumerate(existing):
         exact.setdefault(_norm(e), i)
     batch: set[str] = set()
+    known = known_names(existing + candidates)
 
     vectors = None
     if existing and embeddings.available():
@@ -171,7 +211,7 @@ def match_facts(candidates: list[str], existing: list[str], threshold: float = D
             for i in sorted(range(len(scores)), key=lambda i: -scores[i]):
                 if scores[i] < limit:
                     break
-                if not veto(c, existing[i]):
+                if not _veto(c, existing[i], known):
                     hit = Match(c, index=i, score=scores[i])
                     break
         if hit:

@@ -72,6 +72,9 @@ def test_evict_falls_back_to_curated_only_when_no_auto_left():
 
 # --- the name veto --------------------------------------------------------------------------
 
+STORE = ["Eli's brother Tom lives in Leeds", "She calls Bill on Sundays"]
+
+
 @pytest.mark.parametrize("a,b", [
     ("Tom is her brother", "Bill is her brother"),
     ("Eli plans a trip to Lisbon", "Eli plans a trip to Porto"),
@@ -79,7 +82,7 @@ def test_evict_falls_back_to_curated_only_when_no_auto_left():
     ("Wren owes Hesk's guild money", "Wren owes Imra's guild money"),
 ])
 def test_veto_fires_on_a_substituted_name_place_or_number(a, b):
-    assert facts.veto(a, b) and facts.veto(b, a)
+    assert facts.veto(a, b, STORE) and facts.veto(b, a, STORE)
 
 
 @pytest.mark.parametrize("a,b", [
@@ -89,13 +92,25 @@ def test_veto_fires_on_a_substituted_name_place_or_number(a, b):
     ("Eli has a dog", "Eli has a dog named Biscuit"),           # added detail, not a swap
     ("She is a nurse", "The woman is a nurse"),
     ("Eli's sister is Ana", "Ana is Eli’s sister"),
+    # what the capitalisation-only veto got wrong on the Rocinante eval stores
+    ("Possibly investigate Gull Rock together", "They'll investigate Gull Rock together"),
+    ("Dawn. The docks are grey.", "Morning. Docks are grey."),
+    ("Jonah has owned the Kestrel for eight years.", "The Kestrel has been owned for 8 years."),
+    ("Old Bess is a fortune-teller who warns about the rail bridge",
+     "They meet a fortune teller named Bess who warns about the old rail bridge"),
 ])
 def test_veto_leaves_rewordings_alone(a, b):
     assert not facts.veto(a, b)
 
 
+def test_a_sentence_opener_is_a_name_only_once_the_store_shows_it_as_one():
+    assert not facts.veto("Tom is her brother", "Bill is her brother")       # could be any openers
+    assert facts.veto("Tom is her brother", "Bill is her brother", STORE)
+    assert facts.known_names(["Tom met Bill.", "the bill came"]) == set()   # "bill" seen lowercase
+
+
 def test_match_reports_the_repeated_item_and_the_veto_keeps_swaps(fake_embedder):
-    existing = ["Tom is her brother", "Eli owns a dog named Biscuit"]
+    existing = ["Tom is her brother", "Eli owns a dog named Biscuit", "She sees Tom and Bill on Sundays"]
     got = facts.match_facts(["Bill is her brother", "Eli owns a dog named Biscuit.",
                              "eli owns the dog named biscuit", "Bill is her brother"],
                             existing, threshold=0.6)
@@ -113,7 +128,9 @@ def test_without_embedder_lexical_is_off_unless_asked():
     reword = "Eli owns the dog called Biscuit"
     assert facts.dedupe_facts([reword], existing) == [reword]               # unchanged default
     assert facts.dedupe_facts([reword], existing, lexical=0.5) == []
-    assert facts.dedupe_facts(["Mira owns a dog named Biscuit"], existing, lexical=0.5) == [
+    store = existing + ["Biscuit sleeps on Eli's bed, not Mira's"]          # shows both as names
+    assert facts.lexical_sim("Mira owns a dog named Biscuit", existing[0], store) > 0.5
+    assert facts.dedupe_facts(["Mira owns a dog named Biscuit"], store, lexical=0.5) == [
         "Mira owns a dog named Biscuit"]                                    # name veto still applies
 
 
