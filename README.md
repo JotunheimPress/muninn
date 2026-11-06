@@ -127,7 +127,8 @@ sequenceDiagram
 | `context` | effective window (setting vs backend), token estimate, `fit_history`, fold budget | Pantheon `services/context.py` |
 | `fold` | `fold_chunks` (context-sized passes, never truncation), `fold_budget` | Pantheon `services/memory.py` |
 | `recall` | `.vec.npz` index per scope, `index_add` / `index_search` (margin gate) / `recall_block` | Pantheon `services/memory.py` |
-| `facts` | `dedupe_facts` (embedding cosine, string fallback) | Pantheon `services/memory.py` |
+| `facts` | `dedupe_facts` (embedding cosine, string fallback); `match_facts` says which stored item a candidate repeats; a veto keeps facts that swap a name, place or number; opt-in lexical reword check without the embedder | Pantheon `services/memory.py`, veto and `match_facts` new |
+| `reinforce` | items keep the days they were restated; ACT-R strength; `evict` drops the weakest auto item first, newest quarter protected, curated last. Used by `episodic.add_notes` and `consolidate.append_items` (`Bullet`, `sync`) | new (after claude-mem, Apache-2.0) |
 | `embeddings` | BGE-small-en-v1.5 int8, ONNX, CPU; model files from `EMBED_MODEL` / `EMBED_TOKENIZER` | Pantheon `services/embeddings.py` |
 | `emotion` | core 8 / full 28 labels, `EMOTION_VALENCE`, `valence_of` | Pantheon `services/expressions.py` |
 | `models` | `Relationship`, `RelationshipPreset` (on-disk format: keep fields stable) | Pantheon `models/schema.py` |

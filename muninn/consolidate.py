@@ -17,7 +17,9 @@ Here the two jobs are split, and neither rewrites existing text:
     those. An answer that would delete more than `MAX_DROP_SHARE` of the list is
     ignored, since "1-10" is a broken answer, not a review.
 
-Over `cap`, the oldest bullets go. Callers that keep a recall index can put the
+Over `cap`, the oldest bullets go (`append`), or with `Bullet` items the weakest
+ones, where a bullet a later fold restated counts as stronger (`append_items`,
+`muninn.reinforce`). Callers that keep a recall index can put the
 evicted bullets there, so they stay findable when relevant.
 
 The prompts are the app's; this module parses, merges and caps. Never raises.
@@ -25,8 +27,11 @@ The prompts are the app's; this module parses, merges and caps. Never raises.
 from __future__ import annotations
 
 import re
+from typing import Optional
 
-from muninn import facts
+from pydantic import BaseModel, Field
+
+from muninn import facts, reinforce
 
 MAX_DROP_SHARE = 0.5      # a review may delete at most this share of the list in one pass
 
@@ -98,6 +103,52 @@ def append(existing: list[str], new: list[str], cap: int,
     merged = existing + added
     over = max(0, len(merged) - cap)
     return merged[over:], added, merged[:over]
+
+
+class Bullet(BaseModel):
+    """One long-term bullet with what `muninn.reinforce` needs. The app stores a list
+    of these beside the rendered text; `sync` rebuilds it after a hand edit."""
+    text: str
+    created_at: str = Field(default_factory=reinforce.day)
+    seen: list[str] = []
+
+
+def sync(text: str, items: list[Bullet], today: Optional[str] = None) -> list[Bullet]:
+    """The bullets of `text` as Bullet items, keeping the dates of any stored item with
+    the same line. A line added by hand (or stored before items existed) starts today."""
+    pool: dict[str, list[Bullet]] = {}
+    for b in items or []:
+        pool.setdefault(b.text, []).append(b)
+    out = []
+    for line in bullets(text):
+        same = pool.get(line)
+        out.append(same.pop(0) if same else Bullet(text=line, created_at=reinforce.day(today)))
+    return out
+
+
+def append_items(existing: list[Bullet], new: list[str], cap: int,
+                 dedupe_sim: float = facts.DEDUPE_SIM, today: Optional[str] = None
+                 ) -> tuple[list[Bullet], list[str], list[Bullet], list[str]]:
+    """(kept, bullets added, bullets evicted, bullets reinforced).
+
+    Like `append`, but a new bullet that restates a stored one marks that one as seen
+    today instead of vanishing, and over `cap` the weakest bullet goes. With nothing
+    reinforced that is the oldest, so this matches `append` until a repeat happens."""
+    items = list(existing)
+    added, again = [], []
+    for m in facts.match_facts(new, [b.text for b in items], threshold=dedupe_sim):
+        if m.index is not None:
+            b = items[m.index]
+            seen = reinforce.seen_add(b.seen, today, created=b.created_at)
+            if seen != b.seen:
+                items[m.index] = b.model_copy(update={"seen": seen})
+                again.append(b.text)
+        elif m.new:
+            items.append(Bullet(text=m.text, created_at=reinforce.day(today)))
+            added.append(m.text)
+    kept, gone = reinforce.evict(items, cap, created=lambda b: b.created_at,
+                                 seen=lambda b: b.seen, today=today)
+    return kept, added, gone, again
 
 
 def review_prompt(items: list[str]) -> str:

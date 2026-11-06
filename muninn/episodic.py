@@ -22,7 +22,7 @@ from typing import Optional
 
 from pydantic import BaseModel, Field
 
-from muninn import facts, names
+from muninn import facts, names, reinforce
 from muninn.models import Relationship
 
 MAX_NOTES = 8            # per character pair; oldest go first
@@ -46,6 +46,7 @@ class Note(BaseModel):
     origin: str = "auto"                  # "auto" (extracted) | "user" (hand-written) | an app's
                                           # own kind, e.g. "quest"; only "auto" is evicted first
     created_at: str = Field(default_factory=_now)
+    seen: list[str] = []                  # days a later fold restated it (muninn.reinforce)
 
 
 class Moment(BaseModel):
@@ -96,20 +97,30 @@ def record_moment(mem: PersonMemory, before: dict, after: Relationship, *, emoti
     return m
 
 
-def add_notes(mem: PersonMemory, candidates: list[str], origin: str = "auto") -> list[str]:
+def add_notes(mem: PersonMemory, candidates: list[str], origin: str = "auto",
+              today: Optional[str] = None) -> list[str]:
     """Add new notes (deduped against what is stored, semantically when the embedder
-    is there), evicting the oldest auto notes over MAX_NOTES. Returns what was added.
+    is there), evicting over MAX_NOTES. Returns what was added.
+
+    A candidate that restates a stored note reinforces it (`muninn.reinforce`), so a
+    note that keeps coming up outlasts one said once. Over the cap the weakest auto
+    note goes; with nothing reinforced that is the oldest, as before.
 
     `origin` other than "auto" (a hand-written note, a recorded quest outcome) is only
     evicted when no auto note is left: a fact the app knows for certain must not be
     pushed out by one a model extracted."""
     clean = [" ".join(c.split())[:NOTE_MAX_CHARS] for c in candidates if c and c.strip()]
-    new = facts.dedupe_facts(clean, [n.text for n in mem.notes])
-    for t in new:
-        mem.notes.append(Note(text=t, origin=origin))
-    while len(mem.notes) > MAX_NOTES:
-        auto = next((i for i, n in enumerate(mem.notes) if n.origin == "auto"), 0)
-        mem.notes.pop(auto)
+    new = []
+    for m in facts.match_facts(clean, [n.text for n in mem.notes]):
+        if m.index is not None:
+            note = mem.notes[m.index]
+            note.seen = reinforce.seen_add(note.seen, today, created=note.created_at)
+        elif m.new:
+            mem.notes.append(Note(text=m.text, origin=origin))
+            new.append(m.text)
+    mem.notes, _ = reinforce.evict(mem.notes, MAX_NOTES, created=lambda n: n.created_at,
+                                   seen=lambda n: n.seen, curated=lambda n: n.origin != "auto",
+                                   today=today)
     return new
 
 
