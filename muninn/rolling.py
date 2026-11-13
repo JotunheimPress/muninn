@@ -128,6 +128,7 @@ def vocabulary(texts: Iterable[str]) -> set:
 
 
 _FORMS = ("s", "es", "n", "ns", "an", "ans")     # America/American(s), Weasley/Weasleys
+_ADJ = ("ian", "ians", "ean", "eans", "ish", "ese", "an", "ans")  # Avalonian, Parisian, Japanese
 _VERB_LIKE = re.compile(r"(?:s|ed|ing|ly)$")     # "Asks Brian…", "Watched Draconia…"
 
 
@@ -139,6 +140,10 @@ def _known(word: str, vocab: set) -> bool:
         return True
     if any(w.endswith(f) and w[:-len(f)] in vocab for f in _FORMS):
         return True
+    for f in _ADJ:                              # an adjective made from a known place or people
+        stem = w[:-len(f)]
+        if w.endswith(f) and len(stem) >= 3 and (stem in vocab or stem + "e" in vocab):
+            return True                         # ...dropping a final e: Rome/Roman, Europe/European
     return any(w + f in vocab for f in _FORMS)
 
 

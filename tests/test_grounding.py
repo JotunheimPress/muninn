@@ -57,3 +57,10 @@ def test_a_condense_may_not_bring_in_new_names():
         return answers.pop(0), False
     r = asyncio.run(R.fold(gen, summary, STORY, what="this campaign", who="Brian", budget_tokens=400))
     assert not r.condensed and r.refused == ["condense: named people the notes don't"]
+
+
+def test_adjectives_made_from_known_names_are_known():
+    vocab = R.vocabulary(["They sailed from Avalon past Rome, Europe, Paris and Japan."])
+    for word in ("Avalonian", "Roman", "European", "Parisian", "Japanese"):
+        assert R.ungrounded(f"She knew the {word} ways.", vocab) == [], word
+    assert R.ungrounded("She knew the Draconian ways.", R.vocabulary(["Draco waits."])) == ["Draconian"]
