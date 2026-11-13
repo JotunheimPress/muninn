@@ -21,6 +21,11 @@ So here:
 * **One gate for every pass** (`check`): empty, story-shaped (transcript labels or `[Name]`
   speaker tags), the prompt echoed, a condense that grew. A refused pass changes nothing; the
   caller keeps its old summary and its turns stay verbatim until the next try.
+* **Notes that name someone nobody mentioned are dropped** (`ungrounded`, companion#96 A4):
+  every name-like word in a note must be in what the pass read (the transcript, the notes so
+  far) or in `known` (the app's cast). The Merlin Legacy's summary called Draconia "Draco
+  Malfoy", a name from the books the model knows, not from the story. A wrong fact made of
+  real names ("the Hat chose Gryffindor") gets through: this checks names, not facts.
 
 Callers pass a `generate_full(prompt, params) -> (text, truncated)`, as `summary.repair_stand`
 takes a `generate`. Nothing here stores anything.
@@ -67,6 +72,7 @@ class Result:
     summary: Optional[str]                       # the new summary, or None: keep the old one
     refused: List[str] = field(default_factory=list)   # why passes were refused
     condensed: bool = False
+    ungrounded: List[str] = field(default_factory=list)  # notes dropped for naming strangers
 
 
 def split(summary: str) -> Tuple[List[str], Optional[str]]:
@@ -100,6 +106,76 @@ def check(text: str, *, transcript: str = "", prompt: str = "",
     if not lines and stand is None:
         return None, "nothing left after cleaning"
     return kept, ""
+
+
+_WORD = re.compile(r"[A-Za-zÀ-ɏ][\wÀ-ɏ'’-]*")
+_NOT_NAMES = {
+    "i", "a", "an", "the", "he", "she", "they", "it", "we", "you", "his", "her", "their", "its",
+    "our", "your", "my", "this", "that", "these", "those", "there", "here", "when", "after",
+    "before", "once", "if", "and", "but", "or", "so", "in", "on", "at", "to", "for", "of", "with",
+    "from", "by", "as", "is", "was", "has", "had", "not", "no", "where", "who", "while", "then",
+    "both", "each", "all", "mr", "mrs", "ms", "miss", "professor", "lord", "lady", "sir",
+}
+
+
+def vocabulary(texts: Iterable[str]) -> set:
+    """Every word in the texts, lowercased, possessives off: what a note may name."""
+    out = set()
+    for t in texts:
+        for w in _WORD.findall(t or ""):
+            out.add(re.sub(r"['’]s?$", "", w).lower())
+    return out
+
+
+_FORMS = ("s", "es", "n", "ns", "an", "ans")     # America/American(s), Weasley/Weasleys
+_VERB_LIKE = re.compile(r"(?:s|ed|ing|ly)$")     # "Asks Brian…", "Watched Draconia…"
+
+
+def _known(word: str, vocab: set) -> bool:
+    """In `vocab` as it is or with a plural or nationality ending either way: not a near
+    spelling ("Draco" is not "Draconia")."""
+    w = word.lower()
+    if w in vocab:
+        return True
+    if any(w.endswith(f) and w[:-len(f)] in vocab for f in _FORMS):
+        return True
+    return any(w + f in vocab for f in _FORMS)
+
+
+def ungrounded(line: str, vocab: set) -> List[str]:
+    """Name-like words in a note that `vocab` doesn't have: capitalised mid-sentence, or
+    opening a sentence when the next word is capitalised too (a full name, "Draco Malfoy")
+    and it doesn't read as a verb ("Asks Brian…"). A hyphenated word counts by its
+    capitalised parts ("Muggle-born"). On The Merlin Legacy's stored and replayed summaries
+    and notes (435 lines) these rules flag 10, every one a "Draco", and nothing else; a
+    first version also flagged "America", "Muggle-born" and "Asks Brian". The limit: one
+    unknown name opening a sentence ("Ron nods…") reads like any opening word, so it passes."""
+    body = re.sub(r"^\s*(?:[-*•]|\d+[.)])\s*", "", line)
+    out = []
+    for sentence in re.split(r"(?<=[.!?:])\s+|\s+[—–]\s+", body):   # a ";" goes on
+        words = [re.sub(r"['’]s?$", "", w) for w in _WORD.findall(sentence)]
+        for i, w in enumerate(words):
+            if len(w) < 2 or not w[0].isupper() or w.lower() in _NOT_NAMES:
+                continue
+            if i == 0 and (not (len(words) > 1 and words[1][:1].isupper()) or _VERB_LIKE.search(w.lower())):
+                continue                    # an ordinary word opening the sentence
+            parts = [p for p in w.split("-") if p[:1].isupper()]
+            if parts and all(_known(p, vocab) for p in parts):
+                continue
+            out.append(w)
+    return out
+
+
+def grounded_lines(text: str, vocab: set) -> Tuple[str, List[str]]:
+    """(text without notes that name someone not in `vocab`, the dropped notes). The stand
+    line is kept: a stand line naming no one known is still the newest moment."""
+    kept, dropped = [], []
+    for line in (text or "").splitlines():
+        if line.strip() and S.stand_body(line.strip().lstrip("-*_ ")) is None and ungrounded(line, vocab):
+            dropped.append(line)
+        else:
+            kept.append(line)
+    return "\n".join(kept), dropped
 
 
 def _norm(line: str) -> str:
@@ -140,21 +216,27 @@ async def condense(generate_full: GenerateFull, notes: List[str], budget_tokens:
     kept, why = check(text, prompt=CONDENSE_PROMPT)   # the rules, not the notes it was given
     if kept is None:
         return None, f"condense: {why}"
+    kept, invented = grounded_lines(kept, vocabulary(old))
     short = [n for n in (_as_note(l) for l in split(kept)[0]) if n]
+    if invented and not short:
+        return None, "condense: named people the notes don't"
     if not short or tokens("\n".join(short)) >= tokens("\n".join(old)):
         return None, "condense: not shorter"
     return short + keep, ""
 
 
 async def fold(generate_full: GenerateFull, summary: str, transcript: str, *, what: str, who: str,
-               speakers: Iterable[str] = (), budget_tokens: int = 1600,
+               speakers: Iterable[str] = (), known: Iterable[str] = (), budget_tokens: int = 1600,
                max_tokens: int = PASS_MAX_TOKENS,
                repair: Optional[Callable[[str, dict], Awaitable[str]]] = None) -> Result:
     """Fold one transcript chunk into `summary`. `what`: "this role-playing campaign";
     `who`: the people the stand line is about; `speakers`: the transcript's labels and
-    names (for the gate and clean_memory). `repair`: a plain generate for a missing stand
-    line (summary.repair_stand). Result.summary None = keep the old summary."""
+    names (for the gate and clean_memory). `known`: other names a note may use (the cast,
+    the world); with the transcript and the notes so far, anything else named drops that
+    note. `repair`: a plain generate for a missing stand line (summary.repair_stand).
+    Result.summary None = keep the old summary."""
     out = Result(summary=None)
+    speakers = list(speakers)
     notes, old_stand = split(summary)
     prompt = append_prompt(notes, transcript, what, who)
     try:
@@ -167,6 +249,8 @@ async def fold(generate_full: GenerateFull, summary: str, transcript: str, *, wh
         out.refused.append(why)
         return out
     new_text, stand = S.finish(kept, truncated)
+    vocab = vocabulary([transcript, *notes, *speakers, *known, who])
+    new_text, out.ungrounded = grounded_lines(new_text, vocab)
     seen = {_norm(n) for n in notes}
     for line in new_text.splitlines():
         note = _as_note(line)
