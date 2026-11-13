@@ -82,12 +82,18 @@ def _index_save(path, vectors, meta) -> None:
     os.replace(tmp, path)
 
 
-def index_add(path, entries: list[dict], replace_kind: str = None) -> bool:
-    """Embed `entries` ([{text, kind}]) and append them to the index at `path`.
+def index_add(path, entries: list[dict], replace_kind: str = None,
+              max_chars: int = RECALL_MAX_CHARS) -> bool:
+    """Embed `entries` ([{text, kind, ...}]) and append them to the index at `path`.
 
     replace_kind: drop every existing entry of that kind first. Facts are
     editable and deletable, so re-indexing them wholesale on save is both
     simpler and more correct than trying to diff them.
+
+    Any other keys on an entry (JSON values: an event id, a seq, who was there)
+    are kept in its meta and come back on a hit, for `index_search(where=…)`.
+    `max_chars`: the text kept per entry (a campaign paragraph needs more than a
+    chat turn's 240).
 
     Returns True if the index was written. Never raises.
     """
@@ -106,8 +112,9 @@ def index_add(path, entries: list[dict], replace_kind: str = None) -> bool:
 
         new_meta, new_text = [], []
         for e in entries:
-            text = " ".join((e["text"] or "").split())[:RECALL_MAX_CHARS]
-            new_meta.append({"text": text, "kind": e.get("kind", "turn"),
+            text = " ".join((e["text"] or "").split())[:max_chars]
+            extra = {k: v for k, v in e.items() if k not in ("text", "kind", "created_at")}
+            new_meta.append({**extra, "text": text, "kind": e.get("kind", "turn"),
                              "created_at": datetime.now().isoformat()})
             new_text.append(text)
 
@@ -137,12 +144,17 @@ def index_add(path, entries: list[dict], replace_kind: str = None) -> bool:
         return False
 
 
-def index_search(path, query: str, top_k: int = RECALL_TOP_K) -> list[dict]:
+def index_search(path, query: str, top_k: int = RECALL_TOP_K, where=None,
+                 min_margin: float = None) -> list[dict]:
     """Top-k entries related to `query`, or [] if recall isn't applicable.
 
     Applicability is deliberately conservative — see RECALL_MIN_MARGIN. A block
     of loosely-related memories injected into every turn would degrade her
     replies, so the default when unsure is to inject nothing.
+
+    `where(meta) -> bool`: only entries it accepts are candidates, and the gate's
+    median is taken over them (who may know what: a campaign member recalls only
+    what they witnessed). A hit carries its whole meta.
     """
     try:
         if not embeddings.available():
@@ -150,22 +162,51 @@ def index_search(path, query: str, top_k: int = RECALL_TOP_K) -> list[dict]:
         if len((query or "").split()) < RECALL_MIN_QUERY_WORDS:
             return []
         vectors, meta = _index_load(path)
-        if vectors is None or len(meta) < RECALL_MIN_INDEX:
+        if vectors is None:
+            return []
+        if where is not None:
+            keep = [i for i, m in enumerate(meta) if where(m)]
+            vectors, meta = vectors[keep], [meta[i] for i in keep]
+        if len(meta) < RECALL_MIN_INDEX:
             return []
 
+        margin = RECALL_MIN_MARGIN if min_margin is None else min_margin
         qv = embeddings.encode([query], is_query=True)[0]
         sims = vectors @ qv
         best = float(sims.max())
-        if best < RECALL_MIN_SCORE or best - float(np.median(sims)) < RECALL_MIN_MARGIN:
+        if best < RECALL_MIN_SCORE or best - float(np.median(sims)) < margin:
             return []
 
         order = np.argsort(-sims)[:top_k]
-        return [{"text": meta[i]["text"], "kind": meta[i].get("kind", "turn"),
-                 "score": float(sims[i])} for i in order
-                if float(sims[i]) >= RECALL_MIN_SCORE]
+        return [{**meta[i], "kind": meta[i].get("kind", "turn"), "score": float(sims[i])}
+                for i in order if float(sims[i]) >= RECALL_MIN_SCORE]
     except Exception as e:
         print(f"[recall] index_search skipped: {e}", flush=True)
         return []
+
+
+def index_meta(path) -> list[dict]:
+    """Every entry's meta (no vectors): what's indexed already. [] on any problem."""
+    return _index_load(path)[1]
+
+
+def index_drop(path, where) -> int:
+    """Remove the entries `where(meta)` accepts. Returns how many. Never raises."""
+    try:
+        vectors, meta = _index_load(path)
+        if vectors is None:
+            return 0
+        keep = [i for i, m in enumerate(meta) if not where(m)]
+        gone = len(meta) - len(keep)
+        if gone:
+            if keep:
+                _index_save(path, vectors[keep], [meta[i] for i in keep])
+            else:
+                path.unlink(missing_ok=True)
+        return gone
+    except Exception as e:
+        print(f"[recall] index_drop skipped: {e}", flush=True)
+        return 0
 
 
 def recall_block(hits: list[dict], budget_chars: int, already_shown: str = "") -> str:
