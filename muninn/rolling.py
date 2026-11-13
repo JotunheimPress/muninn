@@ -130,6 +130,10 @@ def vocabulary(texts: Iterable[str]) -> set:
 _FORMS = ("s", "es", "n", "ns", "an", "ans")     # America/American(s), Weasley/Weasleys
 _ADJ = ("ian", "ians", "ean", "eans", "ish", "ese", "an", "ans")  # Avalonian, Parisian, Japanese
 _VERB_LIKE = re.compile(r"(?:s|ed|ing|ly)$")     # "Asks Brian…", "Watched Draconia…"
+_IRREGULAR = frozenset("""saw met told heard felt knew found gave took left made kept thought
+    became began brought caught got held lost ran sat said spoke stood taught understood wrote
+    went came fought sent chose drew led let read meant paid put sought sold shook struck swore
+    threw woke wore won see meet tell hear feel know find give take""".split())  # "Saw Brian…"
 
 
 def _known(word: str, vocab: set) -> bool:
@@ -162,7 +166,7 @@ def ungrounded(line: str, vocab: set) -> List[str]:
         for i, w in enumerate(words):
             if len(w) < 2 or not w[0].isupper() or w.lower() in _NOT_NAMES:
                 continue
-            if i == 0 and (not (len(words) > 1 and words[1][:1].isupper()) or _VERB_LIKE.search(w.lower())):
+            if i == 0 and (not (len(words) > 1 and words[1][:1].isupper()) or _VERB_LIKE.search(w.lower()) or w.lower() in _IRREGULAR):
                 continue                    # an ordinary word opening the sentence
             parts = [p for p in w.split("-") if p[:1].isupper()]
             if parts and all(_known(p, vocab) for p in parts):

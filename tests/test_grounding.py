@@ -64,3 +64,10 @@ def test_adjectives_made_from_known_names_are_known():
     for word in ("Avalonian", "Roman", "European", "Parisian", "Japanese"):
         assert R.ungrounded(f"She knew the {word} ways.", vocab) == [], word
     assert R.ungrounded("She knew the Draconian ways.", R.vocabulary(["Draco waits."])) == ["Draconian"]
+
+
+def test_an_irregular_verb_opening_a_note_is_not_a_name():
+    vocab = R.vocabulary(["Brian Merlin Avalen", "Hermione waits in the common room."])
+    assert R.ungrounded("- Saw Brian Merlin Avalen talking with Hermione", vocab) == []
+    assert R.ungrounded("- Met Brian and Hermione at the gate.", vocab) == []
+    assert R.ungrounded("- Draco Malfoy met Brian.", vocab) == ["Draco", "Malfoy"]
