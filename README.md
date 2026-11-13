@@ -136,6 +136,7 @@ sequenceDiagram
 | `names` | finding characters in text: whole words, titles skipped (`mentioned`, `lines_about`) | new |
 | `episodic` | what one character remembers about another: `Moment`s (sharp relationship changes, no model call) and `Note`s (app-extracted), recorded, capped and rendered (`PersonMemory`, `record_moment`, `add_notes`, `render`) | new |
 | `summary` | the closing `Where things stand:` line: drop a cut-off last line, keep exactly one stand line last, repair it with one short call when missing | new |
+| `rolling` | a rolling summary that can't lose the story: each pass appends notes for its new turns, the oldest notes are condensed past a budget (the newest never), and every pass goes through one gate (`check`: empty, story-shaped, echoed prompt); a refused pass changes nothing | new (Whimsy companion#94, #96) |
 | `checks` | `clean_memory` / `keep_facts`: drop task talk, whole-line italic asides, echoed prompt rules and pasted transcript from a memory pass; the stand line is never touched | new |
 | `text` | `strip_reasoning`: the answer only, no reasoning or template tags (used by both apps' `generate_answer`) | new |
 
@@ -202,6 +203,7 @@ After each reply, move the relationship with the reply's emotion,
 | Module | Pantheon | Rhapsode |
 |---|---|---|
 | `text`, `summary`, `checks` | ✅ | ✅ |
+| `rolling` | ✅ campaigns (chats still rewrite) | not yet |
 | `context`, `fold`, `facts` | ✅ | ✅ |
 | `relationship`, `models`, `emotion` | ✅ | ✅ (with `emotion.normalize` for per-NPC reads) |
 | `names`, `episodic` | planned: relationship grounding | ✅ NPC memory |
