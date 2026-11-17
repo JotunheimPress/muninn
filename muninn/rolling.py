@@ -49,11 +49,17 @@ CONDENSE_TARGET = 0.4         # condensed part: at most this share of what it re
 STORY_MAX_SHARE = 0.5         # more transcript-shaped lines than this: story, not notes
 PARAMS = {"temperature": 0.5, "top_p": 0.9, "rep_pen": 1.05}
 
+# Past tense leads, with a contrast: named only mid-list ("Past tense; one short line
+# each…"), Cydonia wrote 4 of 9 one-fold chat summaries with present-tense notes ("Mira
+# takes the warning seriously…") that the old chat prompt, which opened with the tense,
+# mostly didn't (companion eval, 2026-11-17). The contrast uses pronouns, not names: a
+# name in an example can end up in a note.
 APPEND_PROMPT = (
-    "You keep the memory of {what} as short notes. Below are the notes so far, then new "
-    "events. Write notes for the NEW events only: what happened, facts established, how "
-    "{who} stand with each other, promises, and unresolved threads. Don't repeat anything "
-    "the notes so far already say. Past tense; one short line each, starting with \"- \"; "
+    "You keep the memory of {what} as short notes in the past tense. Below are the notes "
+    "so far, then new events. Write notes for the NEW events only: what happened, facts "
+    "established, how {who} stand with each other, promises, and unresolved threads. "
+    "Don't repeat anything the notes so far already say. Every note in the past tense "
+    "(\"she agreed\", not \"she agrees\"); one short line each, starting with \"- \"; "
     "no headings; no quotes from the story; never continue the story. Then ONE line that "
     "starts \"Where things stand:\" saying where {who} are, who is with them, and what is "
     "happening at the last moment covered."
