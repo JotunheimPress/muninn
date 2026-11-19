@@ -66,7 +66,7 @@ flowchart LR
 
 Solid arrows are calls. Dotted arrows are results Muninn hands back, which the app saves.
 Muninn never calls back into the app, and it never reads or writes app storage itself. The only file it touches is the recall index, at a path the app
-passes in. Everything the app owns goes in as an argument: the transcript renderer
+passes in (a `.npz` file, or a `.db` SQLite file: no server either way). Everything the app owns goes in as an argument: the transcript renderer
 (`fold_chunks(render=…)`), the model call (`repair_stand(generate=…)`), the fold prompt
 (`clean_memory(prompt=…)`), and the names (`descriptor(rel, char, user)`).
 
@@ -126,7 +126,7 @@ sequenceDiagram
 |---|---|---|
 | `context` | effective window (setting vs backend), token estimate, `fit_history`, fold budget | Pantheon `services/context.py` |
 | `fold` | `fold_chunks` (context-sized passes, never truncation), `fold_budget` | Pantheon `services/memory.py` |
-| `recall` | `.vec.npz` index per scope, `index_add` / `index_search` (margin gate) / `recall_block` | Pantheon `services/memory.py` |
+| `recall` | an index per scope, `index_add` / `index_search` (margin gate) / `recall_block`; `index_count`, `index_trim`, `index_keyword_search`. The path's suffix picks the store: `.npz` (one numpy file, rewritten on each change) or `.db` (SQLite, a row per entry, FTS5 keyword index; an `.npz` sibling is imported once). Writes to one index are serialised per process; only `.db` is safe across processes. `max_vectors` caps a scope (None: no cap) | Pantheon `services/memory.py`; `.db` new |
 | `facts` | `dedupe_facts` (embedding cosine, string fallback); `match_facts` says which stored item a candidate repeats; a veto keeps facts that swap a name, place or number; opt-in lexical reword check without the embedder | Pantheon `services/memory.py`, veto and `match_facts` new |
 | `reinforce` | items keep the days they were restated; ACT-R strength; `evict` drops the weakest auto item first, newest quarter protected, curated last. Used by `episodic.add_notes` and `consolidate.append_items` (`Bullet`, `sync`) | new (after claude-mem, Apache-2.0) |
 | `embeddings` | BGE-small-en-v1.5 int8, ONNX, CPU; model files from `EMBED_MODEL` / `EMBED_TOKENIZER` | Pantheon `services/embeddings.py` |
