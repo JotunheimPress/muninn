@@ -215,8 +215,8 @@ python -m venv .venv && .venv/bin/pip install -e '.[test]'
 .venv/bin/python -m pytest -q
 ```
 
-Pin a commit (`@<sha>`) in your app: memory behaviour is part of your prompts, so take new versions
-on purpose. Requires Python 3.12+.
+Pin a release tag in your app (`muninn @ git+https://github.com/JotunheimPress/muninn@v0.1.0a1`):
+memory behaviour is part of your prompts, so take new versions on purpose. Requires Python 3.12+.
 
 ### The embedding model
 
@@ -225,6 +225,22 @@ Semantic recall and semantic dedupe need [BGE-small-en-v1.5](https://huggingface
 `EMBED_TOKENIZER` at its `tokenizer.json` (defaults: `/app/models/embed/model.onnx` and
 `/app/models/embed/tokenizer.json`); `EMBED_THREADS` sets the CPU threads (default 2). Without them,
 recall returns nothing and dedupe compares strings: nothing else changes.
+
+## Versioning
+
+Muninn is **alpha**. Versions follow [PEP 440](https://peps.python.org/pep-0440/) and, once it
+reaches 1.0, [semantic versioning](https://semver.org/). Until then:
+
+- **Any release may change the API.** Pre-releases (`0.1.0a1`, `0.1.0a2`, then `b`, `rc`) may
+  rename, move or remove anything; a minor bump (`0.2.0`) may too. Each change is in
+  [CHANGELOG.md](CHANGELOG.md).
+- **Behaviour changes are called out.** Anything that changes what a prompt contains or how memory
+  is kept (the pinned output in `tests/data/golden.json`, a constant, a stored format) has its own
+  entry under **Changed behaviour**, even in a patch release.
+- **Stored data keeps loading.** A release that changes an on-disk format (`Relationship`, the recall
+  index) reads the old one, or says in the changelog how to migrate.
+
+Each release is a git tag, `v<version>` (e.g. `v0.1.0a1`).
 
 ## License
 

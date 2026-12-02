@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "muninn"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Character memory for LLM chat and story apps: context budgeting, memory folds, recall, relationships."
 requires-python = ">=3.12"
 readme = "README.md"
@@ -12,6 +12,8 @@ license = "MIT"
 license-files = ["LICENSE"]
 keywords = ["llm", "memory", "chatbot", "roleplay", "interactive-fiction", "rag"]
 classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
@@ -33,3 +35,6 @@ test = ["pytest>=8"]
 
 [tool.setuptools]
 packages = ["muninn"]
+
+[tool.setuptools.dynamic]
+version = {attr = "muninn.__version__"}

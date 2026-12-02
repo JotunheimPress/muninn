@@ -1,7 +1,7 @@
 """Muninn — character memory for LLM chat and story apps.
 
-Named for Odin's raven of memory. Pure Python with no imports from either app:
-the apps import Muninn, never the other way round.
+Named for Odin's raven of memory. Pure Python with no imports from any app:
+apps import Muninn, never the other way round.
 
 Modules:
   context       the context window: effective size, token estimate, history fit
@@ -18,4 +18,4 @@ Modules:
   checks        drop non-memory lines: task talk, echoed prompt rules, pasted transcript
   text          strip_reasoning: only the answer from a model's output, before it is stored
 """
-__version__ = "0.1.0"
+__version__ = "0.1.0a1"         # PEP 440; see CHANGELOG.md. The only place the version is set.
