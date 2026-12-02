@@ -20,9 +20,23 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[test]'   # '.[test,embed]' 
 .venv/bin/python -m pytest -q
 ```
 
-Apps install it from a checkout (`pip install -e ../muninn`) or pin a commit
-(`muninn @ git+https://github.com/JotunheimPress/muninn@<sha>`). A change here reaches an app
+Apps install it from a checkout (`pip install -e ../muninn`) or pin a release tag
+(`muninn @ git+https://github.com/JotunheimPress/muninn@v0.1.0a1`). A change here reaches an app
 only when its pin moves.
+
+## Versioning and releases
+
+Alpha, PEP 440 (`0.1.0a1`), policy in README "Versioning". The version is set **only** in
+`muninn/__init__.py` (`__version__`); `pyproject.toml` reads it. Every change adds a line to the
+`## Unreleased` section of `CHANGELOG.md`; behaviour changes (golden diff, constants, stored
+formats) go under **Changed behaviour**. To release:
+
+1. Bump `__version__`, rename `## Unreleased` to `## <version> - <date>` and start a new empty
+   `## Unreleased` above it; PR and merge as usual.
+2. Tag the merge commit on `main`: `git tag -a v<version> -m "Muninn <version>"` and push the tag.
+
+`tests/test_version.py` fails if the version isn't valid PEP 440, doesn't match the installed
+metadata, or has no CHANGELOG entry.
 
 ## Recall index stores
 
