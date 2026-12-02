@@ -1,17 +1,17 @@
 """Local sentence embeddings — BGE-small-en-v1.5, ONNX, CPU.
 
-Runs on the onnxruntime already present for rembg/Kokoro/whisper, with the
-`tokenizers` wheel that faster-whisper already pulls in: no torch, no
-sentence-transformers, no cloud, and **zero VRAM** — the GPU stays entirely
-for the LLM and any image models.
+Needs only onnxruntime and the `tokenizers` wheel (the `embed` extra), both
+common in AI app images already: no torch, no sentence-transformers, no cloud,
+and **zero VRAM** — the GPU stays entirely for the LLM and any image models.
 
-The int8-quantized model is baked at /app/models/embed (33 MB). It was picked
+The model files are found through `EMBED_MODEL` and `EMBED_TOKENIZER` (defaults
+under /app/models/embed, a container layout). The int8-quantized model (33 MB) was picked
 over fp32 (127 MB) by measurement, not guesswork: on a chat-companion-shaped corpus
 both scored 5/5 top-1 on the same probe queries, with cosine scores within
-0.02 of each other, so fp32 bought nothing but image size.
+0.02 of each other, so fp32 bought nothing but size.
 
 Everything here is best-effort by contract. `available()` is false when the
-model isn't baked in, and `encode()` raises rather than returning junk —
+model files aren't there, and `encode()` raises rather than returning junk —
 callers (muninn.recall, muninn.facts) swallow both, because semantic recall going
 missing must never take a chat turn with it.
 """

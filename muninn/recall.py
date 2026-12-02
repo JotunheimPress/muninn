@@ -45,7 +45,7 @@ from muninn import embeddings
 # budget rather than adding to it, so enabling recall can't silently double the
 # memory footprint of every prompt.
 #
-# Everything here is best-effort: no embedding model baked in, an onnxruntime
+# Everything here is best-effort: no embedding model installed, an onnxruntime
 # failure, a corrupt index — all degrade to "no recall block" and leave the chat
 # turn untouched. Never raise into the hot path.
 

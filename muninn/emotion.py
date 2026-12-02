@@ -2,7 +2,7 @@
 
 The label sets are the 8 core and 28 SillyTavern / GoEmotions labels a reply is
 classified into; the valence of that label is what moves mood and relationships.
-Classifying (a model call) stays in each app; this is only the shared vocabulary.
+Classifying (a model call) stays in the app; this is only the shared vocabulary.
 """
 from __future__ import annotations
 
