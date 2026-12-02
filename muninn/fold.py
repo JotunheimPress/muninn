@@ -58,6 +58,9 @@ def fold_chunks(messages: Sequence, start: int, upto: int,
     events without saying so, and the fold is the ONLY thing standing between
     those turns and being forgotten. Successive passes keep every rule in every
     pass and lose nothing; it is what repeated threshold folds already do.
+    That holds inside one turn too: a turn longer than the whole budget becomes
+    several passes, and every pass but its last ends at the turn's own index
+    (so end indices may repeat, but never go backwards).
     """
     chunks: list[tuple[int, str]] = []
     lo = start
@@ -70,8 +73,26 @@ def fold_chunks(messages: Sequence, start: int, upto: int,
             size += line
             hi += 1
         hi = max(hi, lo + 1)          # one turn longer than the whole budget: take it alone
-        text = render(messages[lo:hi])[:budget]
+        text = render(messages[lo:hi])
         if text.strip():              # skip system-only stretches
-            chunks.append((hi, text))
+            pieces = _split(text, budget)
+            # A turn too long for one pass is folded in several, never cut short. Only the
+            # last piece ends at `hi`: the others end at `lo`, so a caller that records its
+            # progress after each pass never marks the turn folded before all of it is.
+            chunks += [(lo, p) for p in pieces[:-1]] + [(hi, pieces[-1])]
         lo = hi
     return chunks
+
+
+def _split(text: str, budget: int) -> list[str]:
+    """`text` in pieces of at most `budget` characters, broken at whitespace where one
+    falls in the second half of a piece, otherwise mid-word."""
+    budget = max(budget, 1)
+    pieces = []
+    while len(text) > budget:
+        cut = text.rfind(" ", budget // 2, budget + 1)
+        cut = text.rfind("\n", budget // 2, budget + 1) if cut < 0 else cut
+        cut = budget if cut <= 0 else cut
+        pieces.append(text[:cut])
+        text = text[cut:].lstrip()
+    return pieces + [text] if text or not pieces else pieces

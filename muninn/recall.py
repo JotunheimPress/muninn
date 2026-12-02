@@ -9,7 +9,9 @@ picks the store:
   one transaction, so two processes writing the same index can't lose each other's
   entries, and a crash can't tear it. Entries are also in an FTS5 keyword index
   (`index_keyword_search`). Opening a `.db` whose `.npz` sibling exists imports it once
-  and removes it, so an app switches by changing the suffix it passes.
+  and removes it, so an app switches by changing the suffix it passes; an `.npz` that
+  can't be read is set aside as `x.vec.npz.unreadable`, never deleted. A `.db` file is
+  never removed, even when it is empty: another process may be writing to it.
 
 Neither suffix is `.json`, so nothing globbing for JSON models ever mistakes an index for a
 record. The search is the same brute-force numpy scan for both: at a few thousand vectors
@@ -21,6 +23,7 @@ import contextlib
 import json
 import os
 import sqlite3
+import tempfile
 import threading
 from datetime import datetime
 from pathlib import Path
@@ -128,9 +131,17 @@ def _npz_load(path) -> tuple:
 
 
 def _npz_save(path, vectors, meta) -> None:
-    tmp = path.with_suffix(".tmp.npz")
-    np.savez(tmp, vectors=vectors.astype(np.float32), meta=np.array(json.dumps(meta)))
-    os.replace(tmp, path)
+    # A temp file of its own per save: with one shared name, two processes saving at
+    # once could rename a file the other was still writing.
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            np.savez(f, vectors=vectors.astype(np.float32), meta=np.array(json.dumps(meta)))
+        os.replace(tmp, path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(tmp)
+        raise
 
 
 # ---- .db -------------------------------------------------------------------
@@ -156,26 +167,54 @@ END;
 
 
 @contextlib.contextmanager
-def _db(path, create: bool):
-    """A connection to the index at `path`, or None when there is none to read. Opening one
-    that doesn't exist yet imports its `.npz` sibling if there is one (`_migrate`)."""
+def _db(path, write: bool):
+    """A connection to the index at `path`.
+
+    write=True: the caller holds `_lock(path)`. The file is created if needed, its schema
+    brought up to date, and an `.npz` sibling imported (`_migrate`).
+
+    write=False: a read-only connection, or None when there is no index. Nothing is ever
+    created or written, except that an `.npz` sibling still waiting to be imported is
+    imported first, under the lock, as a write would.
+    """
     path = Path(path)
     legacy = path.with_suffix(".npz")
-    if not path.exists() and not create and not legacy.exists():
+    if write:
+        con = sqlite3.connect(path, timeout=30, isolation_level=None)
+        try:
+            _prepare(con)
+            if legacy.exists():
+                _migrate(con, legacy)
+            yield con
+        finally:
+            con.close()
+        return
+    if legacy.exists():
+        with _lock(path), _db(path, write=True):
+            pass
+    if not path.exists():
         yield None
         return
-    con = sqlite3.connect(path, timeout=30, isolation_level=None)
+    con = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=30,
+                          isolation_level=None)
     try:
-        con.executescript(_SCHEMA)
-        try:
-            con.executescript(_FTS)
-        except sqlite3.Error:
-            pass                     # SQLite without FTS5: no keyword search, recall unaffected
-        if legacy.exists():
-            _migrate(con, legacy)
         yield con
     finally:
         con.close()
+
+
+def _prepare(con) -> None:
+    """Create the tables if they are missing. A keyword index created on a table that
+    already has rows (the file was first written by an SQLite without FTS5) is filled
+    from them, or it would never find those entries."""
+    con.executescript(_SCHEMA)
+    had_fts = _has_fts(con)
+    try:
+        con.executescript(_FTS)
+    except sqlite3.Error:
+        return                       # SQLite without FTS5: no keyword search, recall unaffected
+    if not had_fts and not _db_empty(con):
+        con.execute("INSERT INTO entries_fts(entries_fts) VALUES ('rebuild')")
 
 
 def _has_fts(con) -> bool:
@@ -183,22 +222,45 @@ def _has_fts(con) -> bool:
 
 
 def _migrate(con, legacy: Path) -> None:
-    """Import an `.npz` index into this empty database, then remove it. Only once the
-    rows are committed: an import that fails leaves the .npz to try again next time."""
+    """Import an `.npz` index into this database, then remove it.
+
+    The `.npz` is renamed away inside the write transaction, so a second process waiting
+    on the same lock finds it gone rather than importing it twice; if the commit fails it
+    is renamed back. Its entries are added after any already in the database (an app
+    still on an older Muninn may have written a new `.npz` since the first import). One
+    that can't be read, or whose vectors are another length than the database's, is
+    renamed to `<name>.unreadable` or `<name>.unimported` and left for a person to look
+    at: it is never deleted unread.
+    """
+    claimed = legacy.with_name(legacy.name + ".importing")
     con.execute("BEGIN IMMEDIATE")
     try:
         if not legacy.exists():                          # another process got here first
             con.execute("ROLLBACK")
             return
-        if con.execute("SELECT COUNT(*) FROM entries").fetchone()[0] == 0:
-            vectors, meta = _npz_load(legacy)
-            if vectors is not None:
-                _insert(con, vectors, meta)
-        con.execute("COMMIT")
+        vectors, meta = _npz_load(legacy)
+        aside = None
+        if vectors is None or vectors.ndim != 2:
+            aside = ".unreadable"
+        elif _dim(con) not in (None, vectors.shape[1] * 4):
+            aside = ".unimported"
+        if aside:
+            con.execute("ROLLBACK")
+            os.replace(legacy, legacy.with_name(legacy.name + aside))
+            print(f"[recall] {legacy} not imported, kept as {legacy.name + aside}", flush=True)
+            return
+        _insert(con, vectors, meta)
+        os.replace(legacy, claimed)
+        try:
+            con.execute("COMMIT")
+        except Exception:
+            os.replace(claimed, legacy)
+            raise
     except Exception:
-        con.execute("ROLLBACK")
+        if con.in_transaction:
+            con.execute("ROLLBACK")
         raise
-    legacy.unlink(missing_ok=True)
+    claimed.unlink(missing_ok=True)
 
 
 def _insert(con, vectors, meta) -> None:
@@ -208,16 +270,34 @@ def _insert(con, vectors, meta) -> None:
           np.asarray(v, dtype=np.float32).tobytes()) for v, m in zip(vectors, meta)])
 
 
+def _dim(con):
+    """The vector length (in bytes) the index is searched at: the one most rows have, the
+    newest on a tie. None for an empty index. Writes refuse vectors of any other length,
+    so a mix only exists in a file written before they did."""
+    row = con.execute("SELECT length(vector) AS l FROM entries GROUP BY l "
+                      "ORDER BY COUNT(*) DESC, MAX(id) DESC LIMIT 1").fetchone()
+    return None if row is None else row[0]
+
+
 def _rows(con) -> tuple:
-    """(ids, vectors (N,D) | None, meta) of every entry, oldest first. A row whose vector
-    has another length (an embedder swapped without a rebuild) is left out."""
-    rows = con.execute("SELECT id, meta, vector FROM entries ORDER BY id").fetchall()
-    if not rows:
+    """(ids, vectors (N,D) | None, meta) of every entry of the index's length (`_dim`),
+    oldest first."""
+    size = _dim(con)
+    if size is None:
         return [], None, []
-    size = len(rows[-1][2])
-    rows = [r for r in rows if len(r[2]) == size]
+    rows = con.execute("SELECT id, meta, vector FROM entries WHERE length(vector) = ? ORDER BY id",
+                       (size,)).fetchall()
     vectors = np.frombuffer(b"".join(r[2] for r in rows), dtype=np.float32).reshape(len(rows), -1)
     return [r[0] for r in rows], vectors, [json.loads(r[1]) for r in rows]
+
+
+def _check_dim(con, fresh) -> None:
+    """Refuse to add vectors of another length than the index's: an embedder swapped
+    without a rebuild. Mixed in, either the old entries or the new ones would drop out of
+    search. The .npz store fails the same way (np.vstack)."""
+    size = _dim(con)
+    if fresh is not None and size is not None and fresh.shape[1] * 4 != size:
+        raise ValueError(f"vectors of {fresh.shape[1]} dims, index has {size // 4}: rebuild it")
 
 
 def _db_delete(con, ids) -> None:
@@ -228,6 +308,11 @@ def _db_empty(con) -> bool:
     return con.execute("SELECT 1 FROM entries LIMIT 1").fetchone() is None
 
 
+def _db_exists(path) -> bool:
+    """Whether there is an index to change: the .db, or an .npz still to import into it."""
+    return path.exists() or path.with_suffix(".npz").exists()
+
+
 # ---- either ------------------------------------------------------------------
 
 def _index_load(path) -> tuple:
@@ -236,7 +321,7 @@ def _index_load(path) -> tuple:
     if not _is_db(path):
         return _npz_load(path)
     try:
-        with _db(path, create=False) as con:
+        with _db(path, write=False) as con:
             if con is None:
                 return None, []
             _, vectors, meta = _rows(con)
@@ -251,7 +336,7 @@ def _index_save(path, vectors, meta) -> None:
     if not _is_db(path):
         _npz_save(path, vectors, meta)
         return
-    with _db(path, create=True) as con:
+    with _lock(path), _db(path, write=True) as con:
         con.execute("BEGIN IMMEDIATE")
         try:
             con.execute("DELETE FROM entries")
@@ -329,24 +414,22 @@ def index_add(path, entries: list[dict], replace_kind: str = None,
 
 
 def _db_add(path, fresh, new_meta, replace_kind, limit, evict_kinds) -> bool:
-    with _db(path, create=True) as con:
+    with _db(path, write=True) as con:
         con.execute("BEGIN IMMEDIATE")
         try:
             if replace_kind:
                 con.execute("DELETE FROM entries WHERE kind = ?", (replace_kind,))
+            _check_dim(con, fresh)
             if fresh is not None:
                 _insert(con, fresh, new_meta)
             if limit is not None:
                 rows = con.execute("SELECT id, kind FROM entries ORDER BY id").fetchall()
                 drop = _evict([{"kind": k} for _, k in rows], limit, evict_kinds)
                 _db_delete(con, [rows[i][0] for i in drop])
-            empty = _db_empty(con)
             con.execute("COMMIT")
         except Exception:
             con.execute("ROLLBACK")
             raise
-    if empty:
-        path.unlink(missing_ok=True)
     return True
 
 
@@ -407,7 +490,7 @@ def index_keyword_search(path, query: str, top_k: int = RECALL_TOP_K, where=None
         if not words or not _is_db(path):
             return []
         match = " OR ".join('"' + w.replace('"', '""') + '"' for w in words)
-        with _db(path, create=False) as con:
+        with _db(path, write=False) as con:
             if con is None or not _has_fts(con):
                 return []
             rows = con.execute(
@@ -432,10 +515,11 @@ def index_meta(path) -> list[dict]:
     if not _is_db(path):
         return _npz_load(path)[1]
     try:
-        with _db(path, create=False) as con:
+        with _db(path, write=False) as con:
             if con is None:
                 return []
-            return [json.loads(r[0]) for r in con.execute("SELECT meta FROM entries ORDER BY id")]
+            return [json.loads(r[0]) for r in con.execute(
+                "SELECT meta FROM entries WHERE length(vector) = ? ORDER BY id", (_dim(con),))]
     except Exception:
         return []
 
@@ -446,8 +530,11 @@ def index_count(path) -> int:
     if not _is_db(path):
         return len(_npz_load(path)[1])
     try:
-        with _db(path, create=False) as con:
-            return 0 if con is None else con.execute("SELECT COUNT(*) FROM entries").fetchone()[0]
+        with _db(path, write=False) as con:
+            if con is None:
+                return 0
+            return con.execute("SELECT COUNT(*) FROM entries WHERE length(vector) = ?",
+                               (_dim(con),)).fetchone()[0]
     except Exception:
         return 0
 
@@ -459,9 +546,9 @@ def index_trim(path, max_vectors: int, evict_kinds: tuple) -> int:
     try:
         with _lock(path):
             if _is_db(path):
-                with _db(path, create=False) as con:
-                    if con is None:
-                        return 0
+                if not _db_exists(path):
+                    return 0
+                with _db(path, write=True) as con:
                     con.execute("BEGIN IMMEDIATE")
                     try:
                         rows = con.execute("SELECT id, kind FROM entries ORDER BY id").fetchall()
@@ -489,21 +576,18 @@ def index_drop(path, where) -> int:
     try:
         with _lock(path):
             if _is_db(path):
-                with _db(path, create=False) as con:
-                    if con is None:
-                        return 0
+                if not _db_exists(path):
+                    return 0
+                with _db(path, write=True) as con:
                     con.execute("BEGIN IMMEDIATE")
                     try:
                         gone = [i for i, m in con.execute("SELECT id, meta FROM entries ORDER BY id")
                                 if where(json.loads(m))]
                         _db_delete(con, gone)
-                        empty = _db_empty(con)
                         con.execute("COMMIT")
                     except Exception:
                         con.execute("ROLLBACK")
                         raise
-                if empty:
-                    path.unlink(missing_ok=True)
                 return len(gone)
             vectors, meta = _npz_load(path)
             if vectors is None:
