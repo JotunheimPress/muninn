@@ -31,11 +31,12 @@ def _labelled(ms):
 
 
 LONG = " ".join(f"w{i}" for i in range(400))
+WHO = lambda m: m.who                                             # noqa: E731
 
 
 def test_later_pieces_of_a_split_turn_name_their_speaker():
     msgs = [SimpleNamespace(who="Brian", content=LONG)]
-    chunks = fold.fold_chunks(msgs, 0, 1, _labelled, budget=200)
+    chunks = fold.fold_chunks(msgs, 0, 1, _labelled, budget=200, label=WHO)
     texts = [t for _, t in chunks]
     assert len(texts) > 2 and texts[0].startswith("Brian: w0 ")
     assert all(t.startswith("Brian (continued): ") for t in texts[1:])
@@ -44,34 +45,35 @@ def test_later_pieces_of_a_split_turn_name_their_speaker():
     assert words == ["Brian:"] + LONG.split()                     # nothing lost or doubled
 
 
-def test_an_unlabelled_render_or_continued_none_leaves_pieces_bare():
-    bare = fold.fold_chunks([SimpleNamespace(content=LONG)], 0, 1, _render, budget=200)
+def test_without_label_pieces_are_bare_even_when_the_text_looks_labelled():
+    # Guessing would invent a speaker "Note" here; only the app knows who spoke.
+    msgs = [SimpleNamespace(content="Note: " + LONG)]
+    bare = fold.fold_chunks(msgs, 0, 1, _render, budget=200)
     assert not any("(continued)" in t for _, t in bare)
-    msgs = [SimpleNamespace(who="Brian", content=LONG)]
-    off = fold.fold_chunks(msgs, 0, 1, _labelled, budget=200, continued=None)
-    assert not any("(continued)" in t for _, t in off)
-    assert " ".join(t for _, t in off).split() == ["Brian:"] + LONG.split()
+    assert " ".join(t for _, t in bare).split() == ["Note:"] + LONG.split()
+    blank = fold.fold_chunks([SimpleNamespace(who="Brian", content=LONG)], 0, 1, _labelled,
+                             budget=200, label=lambda m: "")
+    assert not any("(continued)" in t for _, t in blank)
 
 
 def test_a_custom_continued_prefix():
     msgs = [SimpleNamespace(who="Mira", content=LONG)]
-    chunks = fold.fold_chunks(msgs, 0, 1, _labelled, budget=200, continued=lambda l: f"[{l}, cont.] ")
+    chunks = fold.fold_chunks(msgs, 0, 1, _labelled, budget=200, label=WHO,
+                              continued=lambda l: f"[{l}, cont.] ")
     assert all(t.startswith("[Mira, cont.] ") and len(t) <= 200 for _, t in chunks[1:])
 
 
-def test_a_label_too_long_or_a_prefix_too_big_for_the_budget_is_left_off():
-    long_label = [SimpleNamespace(who="x" * 60, content=LONG)]
-    assert not any("(continued)" in t for _, t in fold.fold_chunks(long_label, 0, 1, _labelled, 200))
+def test_a_prefix_too_big_for_the_budget_is_left_off():
     msgs = [SimpleNamespace(who="Bartholomew", content=LONG)]
-    tiny = fold.fold_chunks(msgs, 0, 1, _labelled, budget=48)     # prefix 25 > 48 // 2
+    tiny = fold.fold_chunks(msgs, 0, 1, _labelled, budget=48, label=WHO)   # prefix 25 > 48 // 2
     assert not any("(continued)" in t for _, t in tiny) and all(len(t) <= 48 for _, t in tiny)
-    edge = fold.fold_chunks(msgs, 0, 1, _labelled, budget=50)     # prefix 25 == 50 // 2: kept
+    edge = fold.fold_chunks(msgs, 0, 1, _labelled, budget=50, label=WHO)   # 25 == 50 // 2: kept
     assert all(t.startswith("Bartholomew (continued): ") and len(t) <= 50 for _, t in edge[1:])
 
 
 def test_a_turn_that_fits_is_never_prefixed():
     msgs = [SimpleNamespace(who="Brian", content="short"), SimpleNamespace(who="Mira", content="ok")]
-    assert fold.fold_chunks(msgs, 0, 2, _labelled, budget=200) == [(2, "Brian: short\nMira: ok")]
+    assert fold.fold_chunks(msgs, 0, 2, _labelled, budget=200, label=WHO) == [(2, "Brian: short\nMira: ok")]
 
 
 def _spaced(ms):
@@ -84,7 +86,7 @@ def test_a_render_with_wider_joins_never_splits_several_turns():
     msgs = [SimpleNamespace(who=w, content=" ".join(["x"] * 21)) for w in ("Brian", "Mira", "Zedd", "Quin")]
     budget = sum(len(_spaced([m])) + 1 for m in msgs)            # what the per-turn sizes add to
     assert len(_spaced(msgs)) > budget                            # the real render is longer
-    chunks = fold.fold_chunks(msgs, 0, 4, _spaced, budget=budget)
-    assert [e for e, _ in chunks] == [3, 4]
+    chunks = fold.fold_chunks(msgs, 0, 4, _spaced, budget=budget, label=WHO)
+    assert [e for e, _ in chunks] == [3, 4]                       # (labels on: still no mix-up)
     assert all(len(t) <= budget and "(continued)" not in t for _, t in chunks)
     assert chunks[1][1].startswith("Quin: ")
