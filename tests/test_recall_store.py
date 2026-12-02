@@ -72,7 +72,8 @@ def test_add_search_meta_drop(path):
     assert hit["seq"] == 0 and hit["text"].startswith("The raven")
     assert recall.index_drop(path, lambda m: m["seq"] < 3) == 3
     assert [m["seq"] for m in recall.index_meta(path)] == [3, 4, 5, 6, 7]
-    assert recall.index_drop(path, lambda m: True) == 5 and not path.exists()
+    assert recall.index_drop(path, lambda m: True) == 5
+    assert path.exists() == (path.suffix == ".db")     # an emptied .db stays: another process may use it
     assert recall.index_count(path) == 0 and recall.index_meta(path) == []
 
 
@@ -112,11 +113,81 @@ def test_npz_is_imported_once_and_removed(tmp_path):
     assert [m.get("seq") for m in recall.index_meta(new)] == list(range(8)) + [None, 8]
 
 
-def test_a_torn_npz_is_not_imported_but_is_removed(tmp_path):
+def test_a_torn_npz_is_set_aside_not_deleted(tmp_path):
     old = tmp_path / "pair.vec.npz"
     old.write_bytes(b"not an npz")
     new = tmp_path / "pair.vec.db"
     assert recall.index_count(new) == 0 and not old.exists()
+    assert (tmp_path / "pair.vec.npz.unreadable").read_bytes() == b"not an npz"
+    assert recall.index_add(new, _turns(2))                  # and the .db works from then on
+    assert recall.index_count(new) == 2
+
+
+def test_an_npz_written_after_the_import_is_added_too(tmp_path):
+    new = tmp_path / "pair.vec.db"
+    recall.index_add(new, _turns(3))
+    old = tmp_path / "pair.vec.npz"                          # an app on an older Muninn
+    recall.index_add(old, _turns(2, start=3))
+    assert [m["seq"] for m in recall.index_meta(new)] == [0, 1, 2, 3, 4]
+    assert not old.exists()
+
+
+def test_an_npz_of_another_vector_length_is_set_aside(tmp_path):
+    new = tmp_path / "pair.vec.db"
+    recall.index_add(new, _turns(3))
+    old = tmp_path / "pair.vec.npz"
+    recall._npz_save(old, np.ones((2, 4), dtype=np.float32), [{"text": "a", "kind": "turn"}] * 2)
+    assert recall.index_count(new) == 3
+    assert (tmp_path / "pair.vec.npz.unimported").exists() and not old.exists()
+
+
+def test_import_happens_once_when_processes_race(tmp_path):
+    old = tmp_path / "pair.vec.npz"
+    recall.index_add(old, _turns(6))
+    new = tmp_path / "pair.vec.db"
+    ctx = multiprocessing.get_context("fork")
+    procs = [ctx.Process(target=recall.index_count, args=(new,)) for _ in range(6)]
+    for pr in procs:
+        pr.start()
+    for pr in procs:
+        pr.join()
+    assert [m["seq"] for m in recall.index_meta(new)] == list(range(6))
+
+
+# ---- reads change nothing ----------------------------------------------------------
+
+def test_reads_open_read_only(tmp_path):
+    p = tmp_path / "s.vec.db"
+    recall.index_add(p, _turns(4))
+    p.chmod(0o444)
+    try:
+        assert recall.index_count(p) == 4 and len(recall.index_meta(p)) == 4
+        assert recall.index_search(p, "what about the raven then", 1)[0]["seq"] == 0
+    finally:
+        p.chmod(0o644)
+
+
+# ---- an embedder swapped without a rebuild -------------------------------------------
+
+def test_vectors_of_another_length_are_refused(monkeypatch, tmp_path):
+    p = tmp_path / "s.vec.db"
+    recall.index_add(p, _turns(5))
+    monkeypatch.setattr(embeddings, "encode", lambda texts, is_query=False: np.ones((len(texts), 4), np.float32))
+    assert not recall.index_add(p, _turns(1, start=5))
+    assert recall.index_count(p) == 5 and len(recall.index_meta(p)) == 5
+
+
+def test_a_mixed_file_is_searched_at_its_majority_length(tmp_path):
+    import sqlite3
+    p = tmp_path / "s.vec.db"
+    recall.index_add(p, _turns(5))
+    con = sqlite3.connect(p)                                 # as written before writes checked
+    con.execute("INSERT INTO entries(kind, text, meta, vector) VALUES ('turn', 'x', '{}', ?)",
+                (np.ones(4, np.float32).tobytes(),))
+    con.commit()
+    con.close()
+    assert recall.index_count(p) == 5
+    assert recall.index_search(p, "what about the raven then", 1)[0]["seq"] == 0
 
 
 # ---- keyword search -----------------------------------------------------------------
@@ -133,6 +204,17 @@ def test_keyword_search_finds_names(tmp_path):
     recall.index_drop(p, lambda m: m["seq"] == 1)
     assert [h["seq"] for h in recall.index_keyword_search(p, "Vael Imra")] == [3]
     assert recall.index_keyword_search(p, "?!") == []
+
+
+def test_keyword_index_is_filled_when_created_late(tmp_path):
+    import sqlite3
+    p = tmp_path / "s.vec.db"
+    recall.index_add(p, [{"text": "Captain Imra sailed past the Vael Ridge", "kind": "turn", "seq": 1}])
+    con = sqlite3.connect(p)                                 # as if first written without FTS5
+    con.executescript("DROP TRIGGER entries_ai; DROP TRIGGER entries_ad; DROP TABLE entries_fts;")
+    con.close()
+    recall.index_add(p, [{"text": "Imra owes the harbour master", "kind": "turn", "seq": 2}])
+    assert {h["seq"] for h in recall.index_keyword_search(p, "Imra")} == {1, 2}
 
 
 def test_keyword_search_needs_a_db(tmp_path):
