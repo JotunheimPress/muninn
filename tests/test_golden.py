@@ -1,7 +1,7 @@
-"""Muninn must reproduce, exactly, what Pantheon's code produced before the move.
+"""Muninn must reproduce, exactly, what the original code produced before the move.
 
-See golden_cases.py. data/golden.json was captured from Pantheon's
-companion/services (pre-move) with the same cases; never regenerate it to make
+See golden_cases.py. data/golden.json was captured from the app Muninn was
+extracted from (pre-move) with the same cases; never regenerate it to make
 this pass — a diff here is a behaviour change to decide on deliberately.
 """
 import contextlib
@@ -50,7 +50,7 @@ def _normalise(obj):
     return json.loads(json.dumps(obj, sort_keys=True, default=list))
 
 
-def test_matches_pre_move_pantheon():
+def test_matches_pre_move_output():
     want = json.loads(DATA.read_text())
     got = _normalise(golden_cases.run(API))
     assert set(got) == set(want)
@@ -58,7 +58,7 @@ def test_matches_pre_move_pantheon():
         assert got[key] == want[key], f"behaviour changed in: {key}"
 
 
-def test_dedupe_default_threshold_is_pantheons():
+def test_dedupe_default_threshold_is_unchanged():
     assert facts.DEDUPE_SIM == 0.86
 
 

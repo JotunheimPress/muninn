@@ -2,7 +2,7 @@
 
 Whole words only, so "Al" is not found in "also" or "Alder", and titles are
 skipped, so "Gareth" finds "Sir Gareth" and "Ashcombe" finds "Lord Ashcombe".
-Substring matching (Rhapsode's first presence check) matched short names inside
+Substring matching (an earlier presence check) matched short names inside
 ordinary words and missed two-word names written in part.
 """
 from __future__ import annotations

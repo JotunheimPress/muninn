@@ -1,24 +1,27 @@
 # Muninn
 
-Shared character memory for **Pantheon** (`../companion`) and **Rhapsode** (`../ai_story_maker`).
-Named for Odin's raven of memory.
+Character memory for LLM chat and story apps: companions, role-play, interactive fiction, voice
+assistants. Named for Odin's raven of memory.
 
 Muninn holds the parts of memory that don't depend on what an app is *about*: how big the
 context window is and how a prompt fits it, how a long stretch of turns is split into fold passes,
 the semantic recall index and its relevance gate, fact dedupe, the emotion vocabulary, and the
 multi-axis relationship engine. What a memory *says* (the fold prompts, what counts as a fact for a
-companion vs. an assistant vs. a narrator) stays in each app, and later moves into per-use-case
-profiles here. Design and roadmap: `../companion/MEMORY_CORE_PLAN.md`.
+companion vs. an assistant vs. a narrator) stays in each app, and may later move into
+per-use-case profiles here.
+
+It is built and tested against [KoboldCPP](https://github.com/LostRuins/koboldcpp) as the LLM
+backend, but nothing in it calls a backend: the app passes its own model client in.
 
 ## Architecture
 
 Muninn is a library, not a service: no server, no database, no model of its own. A host app
-(Pantheon, Rhapsode, or any AI app that needs a character to remember) keeps four things to itself
+(any AI app that needs a character to remember) keeps four things to itself
 and hands Muninn only what each call needs.
 
 ```mermaid
 flowchart LR
-    subgraph HOST["Host app: Pantheon, Rhapsode, or any AI app with memory"]
+    subgraph HOST["Host app: any AI app with memory"]
         direction TB
         LLM["LLM client<br/>generate_answer<br/>generate_answer_full"]
         POLICY["Prompts and policy<br/>what a memory says,<br/>what counts as a fact"]
@@ -108,40 +111,39 @@ sequenceDiagram
 
 ## Rules
 
-- **No imports from either app.** The apps import Muninn, never the other way round. Anything an
+- **No imports from any app.** Apps import Muninn, never the other way round. Anything an
   app-specific function used to do inline is passed in (e.g. `fold_chunks(..., render=...)`).
 - **Behaviour changes are deliberate.** `tests/data/golden.json` is the exact output of
-  Pantheon's code before it moved here (relationships, boundary text, context fitting, fold
+  the code Muninn was extracted from, before it moved here (relationships, boundary text, context fitting, fold
   splitting, dedupe, recall). `tests/test_golden.py` must reproduce it. A diff there is a prompt or
-  pacing change for both apps: decide it on purpose, update the golden file in the same commit,
+  pacing change for every app that uses Muninn: decide it on purpose, update the golden file in the same commit,
   and say why in the message. Never regenerate it just to make the test pass.
 - **Best-effort.** Nothing in memory may fail a chat turn. No embedding model → no recall and
   string-level dedupe; a corrupt index → empty.
-- **Prompt changes are measured, not eyeballed.** Each app has an eval (`companion/eval/…`,
-  `ai_story_maker/eval/story_memory`); record the rates with any change that reaches a prompt.
+- **Prompt changes are measured, not eyeballed.** Run your app's memory eval and record the
+  rates with any change that reaches a prompt.
 
 ## Modules
 
-| Module | What | From |
-|---|---|---|
-| `context` | effective window (setting vs backend), token estimate, `fit_history`, fold budget | Pantheon `services/context.py` |
-| `fold` | `fold_chunks` (context-sized passes, never truncation), `fold_budget` | Pantheon `services/memory.py` |
-| `recall` | an index per scope, `index_add` / `index_search` (margin gate) / `recall_block`; `index_count`, `index_trim`, `index_keyword_search`. The path's suffix picks the store: `.npz` (one numpy file, rewritten on each change) or `.db` (SQLite, a row per entry, FTS5 keyword index; an `.npz` sibling is imported once, or kept as `.unreadable` / `.unimported` when it can't be; a `.db` is never deleted, even empty; vectors of another length are refused). Writes to one index are serialised per process; only `.db` is safe across processes. `max_vectors` caps a scope (None: no cap) | Pantheon `services/memory.py`; `.db` new |
-| `facts` | `dedupe_facts` (embedding cosine, string fallback); `match_facts` says which stored item a candidate repeats; a veto keeps facts that swap a name, place or number; opt-in lexical reword check without the embedder | Pantheon `services/memory.py`, veto and `match_facts` new |
-| `reinforce` | items keep the days they were restated; ACT-R strength; `evict` drops the weakest auto item first, newest quarter protected, curated last. Used by `episodic.add_notes` and `consolidate.append_items` (`Bullet`, `sync`) | new (after claude-mem, Apache-2.0) |
-| `embeddings` | BGE-small-en-v1.5 int8, ONNX, CPU; model files from `EMBED_MODEL` / `EMBED_TOKENIZER` | Pantheon `services/embeddings.py` |
-| `emotion` | core 8 / full 28 labels, `EMOTION_VALENCE`, `valence_of` | Pantheon `services/expressions.py` |
-| `models` | `Relationship`, `RelationshipPreset` (on-disk format: keep fields stable) | Pantheon `models/schema.py` |
-| `relationship` | axes, stages, intimacy ladder, `Pronouns`, `descriptor`, `boundary_note`, milestones | Pantheon `services/relationship.py` |
-| `names` | finding characters in text: whole words, titles skipped (`mentioned`, `lines_about`) | new |
-| `episodic` | what one character remembers about another: `Moment`s (sharp relationship changes, no model call) and `Note`s (app-extracted), recorded, capped and rendered (`PersonMemory`, `record_moment`, `add_notes`, `render`) | new |
-| `summary` | the closing `Where things stand:` line: drop a cut-off last line, keep exactly one stand line last, repair it with one short call when missing | new |
-| `rolling` | a rolling summary that can't lose the story: each pass appends notes for its new turns, the oldest notes are condensed past a budget (the newest never), and every pass goes through one gate (`check`: empty, story-shaped, echoed prompt); a refused pass changes nothing | new (Whimsy companion#94, #96) |
-| `checks` | `clean_memory` / `keep_facts`: drop task talk, whole-line italic asides, echoed prompt rules and pasted transcript from a memory pass; the stand line is never touched | new |
-| `text` | `strip_reasoning`: the answer only, no reasoning or template tags (used by both apps' `generate_answer`) | new |
+| Module | What |
+|---|---|
+| `context` | effective window (setting vs backend), token estimate, `fit_history`, fold budget |
+| `fold` | `fold_chunks` (context-sized passes, never truncation), `fold_budget` |
+| `recall` | an index per scope, `index_add` / `index_search` (margin gate) / `recall_block`; `index_count`, `index_trim`, `index_keyword_search`. The path's suffix picks the store: `.npz` (one numpy file, rewritten on each change) or `.db` (SQLite, a row per entry, FTS5 keyword index; an `.npz` sibling is imported once, or kept as `.unreadable` / `.unimported` when it can't be; a `.db` is never deleted, even empty; vectors of another length are refused). Writes to one index are serialised per process; only `.db` is safe across processes. `max_vectors` caps a scope (None: no cap) |
+| `facts` | `dedupe_facts` (embedding cosine, string fallback); `match_facts` says which stored item a candidate repeats; a veto keeps facts that swap a name, place or number; opt-in lexical reword check without the embedder |
+| `reinforce` | items keep the days they were restated; ACT-R strength; `evict` drops the weakest auto item first, newest quarter protected, curated last. Used by `episodic.add_notes` and `consolidate.append_items` (`Bullet`, `sync`). Ported in spirit from [claude-mem](https://github.com/thedotmack/claude-mem) (Apache-2.0) |
+| `embeddings` | BGE-small-en-v1.5 int8, ONNX, CPU; model files from `EMBED_MODEL` / `EMBED_TOKENIZER` |
+| `emotion` | core 8 / full 28 labels, `EMOTION_VALENCE`, `valence_of` |
+| `models` | `Relationship`, `RelationshipPreset` (on-disk format: keep fields stable) |
+| `relationship` | axes, stages, intimacy ladder, `Pronouns`, `descriptor`, `boundary_note`, milestones |
+| `names` | finding characters in text: whole words, titles skipped (`mentioned`, `lines_about`) |
+| `episodic` | what one character remembers about another: `Moment`s (sharp relationship changes, no model call) and `Note`s (app-extracted), recorded, capped and rendered (`PersonMemory`, `record_moment`, `add_notes`, `render`) |
+| `summary` | the closing `Where things stand:` line: drop a cut-off last line, keep exactly one stand line last, repair it with one short call when missing |
+| `rolling` | a rolling summary that can't lose the story: each pass appends notes for its new turns, the oldest notes are condensed past a budget (the newest never), and every pass goes through one gate (`check`: empty, story-shaped, echoed prompt); a refused pass changes nothing |
+| `checks` | `clean_memory` / `keep_facts`: drop task talk, whole-line italic asides, echoed prompt rules and pasted transcript from a memory pass; the stand line is never touched |
+| `text` | `strip_reasoning`: the answer only, no reasoning or template tags (for an app's `generate_answer`) |
 
-The mechanics and the reasons behind every constant are documented in Pantheon's `MEMORY.md`,
-`RELATIONSHIP.md` and `PROMPT_BUDGET.md`, and in the comments that moved with the code.
+The reasons behind every constant are in the comments next to it.
 
 ## Plugging in an app
 
@@ -198,29 +200,32 @@ After each reply, move the relationship with the reply's emotion,
 `relationship.update(rel, emotion)`, and index the user's own turns for recall:
 `recall.index_add(index_path, [{"text": …, "kind": "turn"}])`.
 
-### Who uses what today
+## Installing
 
-| Module | Pantheon | Rhapsode |
-|---|---|---|
-| `text`, `summary`, `checks` | ✅ | ✅ |
-| `rolling` | ✅ campaigns (chats still rewrite) | not yet |
-| `context`, `fold`, `facts` | ✅ | ✅ |
-| `relationship`, `models`, `emotion` | ✅ | ✅ (with `emotion.normalize` for per-NPC reads) |
-| `names`, `episodic` | planned: relationship grounding | ✅ NPC memory |
-| `recall`, `embeddings` | ✅ | not yet: needs the embedding model in its image |
-
-## Using it
-
-This repository is **private** (`JotunheimPress/muninn`), so app images are built from a checkout
-next to the app: `../muninn`, passed as `--build-context muninn-src=../muninn` by each app's
-`run-podman.sh` and as `additional_contexts` in its `compose.yaml`. `MUNINN_REF` in each
-Containerfile records the Muninn commit that app was tested with (and is the fallback clone,
-which needs a credential). Host dev:
+Muninn is not on PyPI. Install it from GitHub, or from a checkout for development:
 
 ```bash
-uv pip install --python <app>/.venv/bin/python -e ../muninn        # [embed] extra for recall
-<app>/.venv/bin/python -m pytest -q ../muninn/tests
+pip install "muninn @ git+https://github.com/JotunheimPress/muninn"            # numpy + pydantic only
+pip install "muninn[embed] @ git+https://github.com/JotunheimPress/muninn"     # + semantic recall and dedupe
 ```
 
-When an app moves to a newer Muninn, bump its `MUNINN_REF` in the same commit, and push Muninn
-first.
+```bash
+git clone https://github.com/JotunheimPress/muninn && cd muninn
+python -m venv .venv && .venv/bin/pip install -e '.[test]'
+.venv/bin/python -m pytest -q
+```
+
+Pin a commit (`@<sha>`) in your app: memory behaviour is part of your prompts, so take new versions
+on purpose. Requires Python 3.12+.
+
+### The embedding model
+
+Semantic recall and semantic dedupe need [BGE-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5)
+(MIT) as ONNX, which is not bundled. Point `EMBED_MODEL` at the `.onnx` file and
+`EMBED_TOKENIZER` at its `tokenizer.json` (defaults: `/app/models/embed/model.onnx` and
+`/app/models/embed/tokenizer.json`); `EMBED_THREADS` sets the CPU threads (default 2). Without them,
+recall returns nothing and dedupe compares strings: nothing else changes.
+
+## License
+
+[MIT](LICENSE).

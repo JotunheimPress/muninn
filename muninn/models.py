@@ -1,6 +1,6 @@
 """Pydantic models that belong to Muninn's engines, not to either app.
 
-Moved verbatim from Pantheon's models/schema.py, which re-exports them, so stored
+Moved verbatim from the app they came from, which re-exports them, so stored
 JSON is unchanged. Field names and defaults are an on-disk format: every
 relationship file in both apps is one of these.
 """

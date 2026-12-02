@@ -4,7 +4,7 @@ Every memory fold (a session summary, a cross-session memory, an assistant's
 notes) renders a stretch of turns as a transcript and asks the model to fold it
 into what it already has. This module decides how much transcript one pass may
 carry and where the passes break. What the pass *says* — the prompt — belongs to
-the caller's profile. Moved from Pantheon's services/memory.py.
+the caller's profile.
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from muninn import context
 # passes rather than truncated — see fold_chunks() for why truncation is not an
 # option here.
 #
-# Budgeted at 4.0 chars/token even though PROMPT_BUDGET.md measured ~5.0: that
+# Budgeted at 4.0 chars/token even though ~5.0 was measured: that
 # figure is an average over one corpus, not a floor, and the whole point of this
 # cap is the case where it is wrong. The reserve covers the instructions, the
 # existing memory (LONGTERM_BUDGET_CHARS) or the Known-facts list quoted back to
@@ -51,8 +51,7 @@ def fold_chunks(messages: Sequence, start: int, upto: int,
     ran well past the threshold — renders a transcript that can exceed the whole
     context window. KoboldCPP truncates from the FRONT with no error, so the
     casualty is the fold prompt itself: the fold runs with none of the rules
-    above it, which is precisely the tuning Pantheon's MEMORY.md records as
-    hard-won.
+    above it, which is precisely the tuning that was hardest to get right.
 
     Truncating the transcript instead would be worse than useless — it drops
     events without saying so, and the fold is the ONLY thing standing between

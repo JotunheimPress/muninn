@@ -1,4 +1,4 @@
-"""Phase 7 and 8 (MEMORY_CORE_PLAN): reinforcement and the name veto on dedupe."""
+"""Reinforcement and the name veto on dedupe."""
 import random
 
 import pytest

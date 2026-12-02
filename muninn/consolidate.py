@@ -3,7 +3,7 @@
 The old way rewrote the whole long-term summary on every fold, from the previous
 summary plus the new transcript. Early material then survived only if the model
 kept choosing to copy it, every time, and a rule like "replace what changed"
-pushed it towards dropping things. Measured on Pantheon's eval: a detail from the
+pushed it towards dropping things. Measured on a companion-app eval: a detail from the
 first of three chats was lost in 1 of 3 runs.
 
 Here the two jobs are split, and neither rewrites existing text:
@@ -53,7 +53,7 @@ def bullets(text: str) -> list[str]:
 
 
 # A note is one short statement about people and events. What a model writes around
-# its list on a fold pass, read from the outputs (Pantheon eval, 2026-11-05):
+# its list on a fold pass, read from the outputs (companion-app eval, 2026-11-05):
 NOTE_MAX_CHARS = 200                                   # longer = a reasoning paragraph
 _TAG = re.compile(r"</?\s*[a-z_]{2,20}\s*>", re.I)       # "</assinking>", "<think>"
 _DIALOGUE = re.compile(r"^[^:\n]{1,40}:\s*[\"“*]")         # 'Mira: "Do you have any pets?"'

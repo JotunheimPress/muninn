@@ -1,7 +1,7 @@
 """muninn.checks: drop task talk, echoed rules and pasted transcript; keep real notes.
 
 Drop cases are shapes models actually produced as memory.
-Keep cases include Rhapsode-shaped notes, which have headings and story words
+Keep cases include story-app notes, which have headings and story words
 that a careless rule would eat.
 """
 from muninn.checks import clean_memory, is_task_talk, keep_facts
@@ -77,7 +77,7 @@ def test_mixed_output_keeps_the_notes_in_order():
 
 def test_first_person_story_keeps_first_person_notes():
     note = "- I promised Hesk I would return to the inn by midwinter."
-    assert clean_memory(note)[1] == [note]                       # Pantheon: third person only
+    assert clean_memory(note)[1] == [note]                       # a companion chat: third person only
     assert clean_memory(note, first_person_ok=True) == (note, [])
     assert is_task_talk("Let me condense this.", first_person_ok=True)
 

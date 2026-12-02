@@ -11,7 +11,7 @@ def test_bullets_strip_markers_and_keep_unmarked_lines():
 
 
 def test_junk_lines_are_not_notes():
-    # Each one stored by a fold pass on the Pantheon eval.
+    # Each one stored by a fold pass on a companion-app eval.
     junk = [
         "</assinking>",
         "These are all new facts not previously in the memory.",

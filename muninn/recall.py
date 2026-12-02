@@ -1,6 +1,6 @@
 """Semantic recall: an embedding index per scope, and a conservative relevance gate.
 
-Moved from Pantheon's services/memory.py. An index is one file per scope, and its suffix
+An index is one file per scope, and its suffix
 picks the store:
 
 - `.npz` (e.g. `x.vec.npz`): vectors + JSON meta in one numpy file, rewritten whole on
@@ -34,7 +34,7 @@ from muninn import embeddings
 
 
 # ---------------------------------------------------------------------------
-# Semantic recall (MEMORY_PLAN Phase 4)
+# Semantic recall
 # ---------------------------------------------------------------------------
 # The long-term summary above is lossy by design — it keeps what matters in
 # general and drops specifics. This recovers the specifics: past turns and facts
@@ -65,7 +65,7 @@ RECALL_MAX_CHARS = 240         # per stored entry, so one long turn can't domina
 RECALL_RESERVE_CHARS = 600
 
 # Relevance gate. BGE's absolute cosine scores are NOT calibrated — measured on a
-# companion-shaped corpus, "hello" scored 0.541 while the genuinely relevant
+# chat-companion-shaped corpus, "hello" scored 0.541 while the genuinely relevant
 # "what can't I eat?" scored 0.523, so any fixed floor either lets greetings
 # through or drops real hits. What DOES separate them is the margin between the
 # best hit and the median hit: relevant queries scored >= 0.114 above median,
@@ -480,7 +480,7 @@ def index_keyword_search(path, query: str, top_k: int = RECALL_TOP_K, where=None
     the keyword index; an `.npz` one, or SQLite without FTS5, returns [].
 
     There is no relevance gate here: any shared word is a match. It is the keyword half of
-    hybrid recall (MEMORY_CORE_PLAN.md, item 9), for an app to merge with `index_search`
+    hybrid recall, for an app to merge with `index_search`
     and gate; it is not wired into any prompt. A hit carries its whole meta and `rank`
     (BM25, lower is better). Never raises.
     """
