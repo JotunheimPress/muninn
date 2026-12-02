@@ -6,6 +6,13 @@ Muninn is alpha: any release may change the API.
 
 ## Unreleased
 
+### Added
+- `fold.drive`: runs the fold passes for a range of turns and commits only whole turns. A turn
+  too long for one pass is a unit of several pieces, run on a copy of the state and committed
+  after its last piece; a refusal or an exception part-way through drops the copy, so the result
+  never holds half a turn. The turns a unit completes are passed once, on its final piece.
+  Never raises (#11). The README example uses it.
+
 ### Documentation
 - Docstrings no longer assume the apps Muninn came from or their container layout
   ("both apps", a baked-in model path, the other tools in that stack).
