@@ -6,6 +6,8 @@ Muninn is alpha: any release may change the API.
 
 ## Unreleased
 
+## 0.1.0a3 - 2026-12-02
+
 ### Added
 - `label=` on `fold_chunks` and `fold.drive`: a callable naming a turn's speaker. With it, the
   later pieces of a turn too long for one pass begin "Brian (continued): ", so the model can

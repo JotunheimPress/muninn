@@ -21,7 +21,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[test]'   # '.[test,embed]' 
 ```
 
 Apps install it from a checkout (`pip install -e ../muninn`) or pin a release tag
-(`muninn @ git+https://github.com/JotunheimPress/muninn@v0.1.0a2`). A change here reaches an app
+(`muninn @ git+https://github.com/JotunheimPress/muninn@v0.1.0a3`). A change here reaches an app
 only when its pin moves.
 
 ## Versioning and releases
