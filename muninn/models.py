@@ -1,8 +1,8 @@
-"""Pydantic models that belong to Muninn's engines, not to either app.
+"""Pydantic models that belong to Muninn's engines, not to any app.
 
-Moved verbatim from the app they came from, which re-exports them, so stored
-JSON is unchanged. Field names and defaults are an on-disk format: every
-relationship file in both apps is one of these.
+Moved verbatim from the app they came from, so stored JSON is unchanged. Field
+names and defaults are an on-disk format: every relationship file an app has
+saved is one of these, so keep them stable.
 """
 from __future__ import annotations
 

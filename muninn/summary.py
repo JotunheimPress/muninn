@@ -1,9 +1,9 @@
 """The rolling summary's closing "Where things stand:" line.
 
-Both apps' rolling summaries are past-tense notes ending in ONE line that starts
+A rolling summary here is past-tense notes ending in ONE line that starts
 "Where things stand:", which tells the model where the verbatim turns pick up
-from. Without it, long chats drift back to earlier scenes (measured on
-replies returning to earlier places at 4/24 before the line, 1/24 after).
+from. Without it, long chats drift back to earlier scenes (measured: replies
+returned to earlier places 4 times in 24 without the line, once with it).
 
 The summary pass is capped (`summary_max_tokens`, 400 by default), and the line
 comes LAST, so it is the first thing the cap cuts off, and the cut text, half

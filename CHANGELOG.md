@@ -6,6 +6,10 @@ Muninn is alpha: any release may change the API.
 
 ## Unreleased
 
+### Documentation
+- Docstrings no longer assume the apps Muninn came from or their container layout
+  ("both apps", a baked-in model path, the other tools in that stack).
+
 ## 0.1.0a1 - 2026-12-02
 
 The first versioned release: everything since Muninn was extracted from the app it was written for.

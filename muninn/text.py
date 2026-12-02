@@ -1,12 +1,11 @@
 """Cleaning a model's answer before it is stored as memory.
 
-Both apps ask for memory folds, fact extraction and classifications through a
-ChatML turn with an empty `<think></think>` pre-filled, the way a Qwen-style
-reasoning model is told to skip its reasoning. Models that don't follow that
-convention write their
-reasoning as plain text anyway and close it with a stray tag, or end the answer
+Apps built on Muninn typically ask for memory folds, fact extraction and
+classifications through a ChatML turn with an empty `<think></think>` pre-filled,
+the way a Qwen-style reasoning model is told to skip its reasoning. Models that
+don't follow that convention write their reasoning as plain text anyway and close it with a stray tag, or end the answer
 with a tag from some other template. KoboldCPP returns all of it, and the old
-cleanup only removed a matched `<think>…</think>` pair, so reasoning and the
+cleanup Muninn replaced only removed a matched `<think>…</think>` pair, so reasoning and the
 prompt's own rules ("DO NOT record Mira's own replies…") were stored as
 memory.
 

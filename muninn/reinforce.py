@@ -41,7 +41,7 @@ T = TypeVar("T")
 
 
 def day(when: Optional[datetime | date | str] = None) -> str:
-    """`YYYY-MM-DD` for `when` (default: today, local time, as the apps' timestamps are)."""
+    """`YYYY-MM-DD` for `when` (default: today, in local time)."""
     if when is None:
         return date.today().isoformat()
     if isinstance(when, str):
