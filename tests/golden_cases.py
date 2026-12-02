@@ -1,7 +1,7 @@
 """Golden cases: the exact outputs Muninn's code must reproduce.
 
-Muninn started as a pure move of code out of Pantheon (companion/services). The
-outputs in data/golden.json were captured from Pantheon's code BEFORE the move,
+Muninn started as a pure move of code out of the app it was written for. The
+outputs in data/golden.json were captured from that app's code BEFORE the move,
 through an adapter with the same shape as `MuninnApi` in test_golden.py. Any
 difference means the move (or a later change) altered behaviour, which for this
 code means altered prompts — so a diff here is a decision to make on purpose,

@@ -2,7 +2,7 @@
 
 The first summary design rewrote the whole summary on every fold ("Existing memory" + new
 events -> "Updated memory") under one token cap. Two ways that loses the story, both
-measured on Whimsy's campaign "The Merlin Legacy" (companion#94, #96):
+measured on a long role-play campaign:
 
 * **The cap.** Once the rewritten summary filled the cap, each fold spent it re-copying the
   old notes and dropped the new events; only the "Where things stand" line stayed current.
@@ -21,9 +21,9 @@ So here:
 * **One gate for every pass** (`check`): empty, story-shaped (transcript labels or `[Name]`
   speaker tags), the prompt echoed, a condense that grew. A refused pass changes nothing; the
   caller keeps its old summary and its turns stay verbatim until the next try.
-* **Notes that name someone nobody mentioned are dropped** (`ungrounded`, companion#96 A4):
+* **Notes that name someone nobody mentioned are dropped** (`ungrounded`):
   every name-like word in a note must be in what the pass read (the transcript, the notes so
-  far) or in `known` (the app's cast). The Merlin Legacy's summary called Draconia "Draco
+  far) or in `known` (the app's cast). That campaign's summary called Draconia "Draco
   Malfoy", a name from the books the model knows, not from the story. A wrong fact made of
   real names ("the Hat chose Gryffindor") gets through: this checks names, not facts.
 
@@ -52,7 +52,7 @@ PARAMS = {"temperature": 0.5, "top_p": 0.9, "rep_pen": 1.05}
 # Past tense leads, with a contrast: named only mid-list ("Past tense; one short line
 # each…"), Cydonia wrote 4 of 9 one-fold chat summaries with present-tense notes ("Mira
 # takes the warning seriously…") that the old chat prompt, which opened with the tense,
-# mostly didn't (companion eval, 2026-11-17). The contrast uses pronouns, not names: a
+# mostly didn't (companion-app eval, 2026-11-17). The contrast uses pronouns, not names: a
 # name in an example can end up in a note.
 APPEND_PROMPT = (
     "You keep the memory of {what} as short notes in the past tense. Below are the notes "
@@ -90,7 +90,7 @@ def split(summary: str) -> Tuple[List[str], Optional[str]]:
 def is_story(text: str, speakers: Iterable[str] = ()) -> bool:
     """Most lines open like a transcript: `Narration:`/`Narrator:`/`<speaker>:` or a
     `[Name]` speaker tag, markdown emphasis aside. Notes are "- " lines. The four broken
-    Merlin Legacy summaries were 100% such lines; good passes 0%."""
+    summaries from that campaign were 100% such lines; good passes 0%."""
     lines = [l for l in (text or "").splitlines()
              if l.strip() and S.stand_body(l.strip().lstrip("-*_ ")) is None]
     if not lines:
@@ -161,7 +161,7 @@ def ungrounded(line: str, vocab: set) -> List[str]:
     """Name-like words in a note that `vocab` doesn't have: capitalised mid-sentence, or
     opening a sentence when the next word is capitalised too (a full name, "Draco Malfoy")
     and it doesn't read as a verb ("Asks Brian…"). A hyphenated word counts by its
-    capitalised parts ("Muggle-born"). On The Merlin Legacy's stored and replayed summaries
+    capitalised parts ("Muggle-born"). On that campaign's stored and replayed summaries
     and notes (435 lines) these rules flag 10, every one a "Draco", and nothing else; a
     first version also flagged "America", "Muggle-born" and "Asks Brian". The limit: one
     unknown name opening a sentence ("Ron nods…") reads like any opening word, so it passes."""

@@ -1,8 +1,7 @@
 # Muninn
 
-Shared character memory library (`JotunheimPress/muninn`) used by Whimsy (`../companion`),
-Cantinero (`../companion-assistant`) and Rhapsode (`../ai_story_maker`). A library, not a
-service: no server, no container, no model of its own. `README.md` has the architecture, the
+Character memory library for LLM chat and story apps (`JotunheimPress/muninn`, MIT). A library,
+not a service: no server, no container, no model of its own. `README.md` has the architecture, the
 rules and a table of every module; read it first.
 
 ## Structure
@@ -10,7 +9,7 @@ rules and a table of every module; read it first.
 - `muninn/` — the package, one module per concern (`context`, `fold`, `recall`, `facts`,
   `reinforce`, `embeddings`, `emotion`, `models`, `relationship`, `names`, `episodic`, `summary`,
   `rolling`, `checks`, `consolidate`, `text`)
-- `tests/` — pytest; `tests/data/golden.json` pins the behaviour Pantheon had before the move
+- `tests/` — pytest; `tests/data/golden.json` pins the behaviour of the code Muninn was extracted from
   (`test_golden.py`). A diff there is a behaviour change: decide it on purpose, update the golden
   file in the same commit, and say why. Never regenerate it just to pass.
 
@@ -21,8 +20,9 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[test]'   # '.[test,embed]' 
 .venv/bin/python -m pytest -q
 ```
 
-Apps install it with `pip install -e ../muninn` in development, or pin `MUNINN_REF` in their
-Containerfiles. A change here reaches an app only when that pin moves.
+Apps install it from a checkout (`pip install -e ../muninn`) or pin a commit
+(`muninn @ git+https://github.com/JotunheimPress/muninn@<sha>`). A change here reaches an app
+only when its pin moves.
 
 ## Recall index stores
 

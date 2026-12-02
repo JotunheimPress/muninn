@@ -1,16 +1,29 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "muninn"
 version = "0.1.0"
-description = "Shared character memory for Pantheon and Rhapsode: context budgeting, memory folds, recall, relationships."
+description = "Character memory for LLM chat and story apps: context budgeting, memory folds, recall, relationships."
 requires-python = ">=3.12"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["llm", "memory", "chatbot", "roleplay", "interactive-fiction", "rag"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "numpy>=1.26",
     "pydantic>=2",
 ]
+
+[project.urls]
+Homepage = "https://github.com/JotunheimPress/muninn"
+Issues = "https://github.com/JotunheimPress/muninn/issues"
 
 [project.optional-dependencies]
 # Semantic recall + semantic dedupe. Without these (or without the baked model

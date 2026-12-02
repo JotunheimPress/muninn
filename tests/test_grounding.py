@@ -1,4 +1,4 @@
-"""Notes that name someone the story never mentioned are dropped (companion#96 A4)."""
+"""Notes that name someone the story never mentioned are dropped."""
 import asyncio
 
 from muninn import rolling as R

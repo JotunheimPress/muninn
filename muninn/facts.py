@@ -1,6 +1,6 @@
 """Dropping candidate facts that restate something already stored.
 
-Moved from Pantheon's services/memory.py (`_dedupe_facts`). `match_facts` is the
+`match_facts` is the
 same comparison, but it also says WHICH stored item a candidate repeats, so the
 caller can reinforce it (`muninn.reinforce`) instead of losing the signal.
 """

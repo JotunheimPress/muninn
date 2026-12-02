@@ -1,4 +1,4 @@
-"""Muninn — shared character memory for Pantheon and Rhapsode.
+"""Muninn — character memory for LLM chat and story apps.
 
 Named for Odin's raven of memory. Pure Python with no imports from either app:
 the apps import Muninn, never the other way round.

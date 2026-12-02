@@ -2,7 +2,7 @@
 
 Both apps' rolling summaries are past-tense notes ending in ONE line that starts
 "Where things stand:", which tells the model where the verbatim turns pick up
-from. Without it, long chats drift back to earlier scenes (Pantheon measured
+from. Without it, long chats drift back to earlier scenes (measured on
 replies returning to earlier places at 4/24 before the line, 1/24 after).
 
 The summary pass is capped (`summary_max_tokens`, 400 by default), and the line
@@ -74,7 +74,7 @@ def join(notes: str, stand: Optional[str]) -> str:
 
 def stand_line_prompt(transcript: str, who: str) -> str:
     """Ask for the stand line alone, from the newest events. `who` names the
-    people it is about: "Mira and Eli" (Pantheon), "Wren" (Rhapsode's player)."""
+    people it is about: "Mira and Eli" (a companion chat), "Wren" (a story's player)."""
     tail = transcript[-STAND_TAIL_CHARS:]
     if len(transcript) > STAND_TAIL_CHARS:
         tail = tail.split("\n", 1)[-1]      # start on a whole turn

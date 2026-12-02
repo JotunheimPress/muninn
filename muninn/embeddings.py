@@ -2,11 +2,11 @@
 
 Runs on the onnxruntime already present for rembg/Kokoro/whisper, with the
 `tokenizers` wheel that faster-whisper already pulls in: no torch, no
-sentence-transformers, no cloud, and **zero VRAM** — the 4070 stays entirely
-for KoboldCPP and ComfyUI (see MEMORY_PLAN's settled decisions).
+sentence-transformers, no cloud, and **zero VRAM** — the GPU stays entirely
+for the LLM and any image models.
 
 The int8-quantized model is baked at /app/models/embed (33 MB). It was picked
-over fp32 (127 MB) by measurement, not guesswork: on a companion-shaped corpus
+over fp32 (127 MB) by measurement, not guesswork: on a chat-companion-shaped corpus
 both scored 5/5 top-1 on the same probe queries, with cosine scores within
 0.02 of each other, so fp32 bought nothing but image size.
 

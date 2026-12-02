@@ -100,7 +100,7 @@ def clean_memory(text: str, *, transcript: str = "", prompt: str = "",
     """(kept text, dropped lines). `transcript` is the conversation the pass read,
     with "Name: text" lines (speakers are read from its labels, plus `speakers`);
     `prompt` is the instruction it was given, whose rules must not come back.
-    `first_person_ok`: the story is told in the first person (Rhapsode)."""
+    `first_person_ok`: the story is told in the first person (a story app's player)."""
     rules = _rule_sets(prompt)
     names = {s.strip().lower() for s in speakers if s and s.strip()}
     names |= {m.group(1).strip().lower() for m in _LABEL.finditer(transcript or "")}

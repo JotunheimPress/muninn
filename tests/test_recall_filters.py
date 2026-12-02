@@ -1,5 +1,5 @@
 """Recall entries keep their own fields, search can be limited to some of them, and entries
-can be dropped (Whimsy campaigns: a member recalls only turns they witnessed; #96 B5)."""
+can be dropped (campaigns: a member recalls only turns they witnessed)."""
 import numpy as np
 import pytest
 

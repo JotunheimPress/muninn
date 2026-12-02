@@ -32,7 +32,7 @@ DECAY = 0.5          # the canonical ACT-R exponent
 # at 1 a note made a month ago and restated two days ago (ln(1 + .17 + .71) = .63)
 # still loses to a one-off note from today (ln 2 = .69), which is exactly what this
 # module exists to prevent. At 2 the repeat wins (.95). A starting point, not a
-# measurement: the evals decide it (MEMORY_CORE_PLAN phase 7).
+# measurement: the evals decide it.
 ALPHA = 2.0
 MAX_SEEN = 10        # sightings kept per item; older ones add little under the decay
 HEAD_SHARE = 0.25    # newest share of a store protected from strength-based eviction
