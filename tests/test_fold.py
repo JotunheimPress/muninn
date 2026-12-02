@@ -63,10 +63,28 @@ def test_a_label_too_long_or_a_prefix_too_big_for_the_budget_is_left_off():
     long_label = [SimpleNamespace(who="x" * 60, content=LONG)]
     assert not any("(continued)" in t for _, t in fold.fold_chunks(long_label, 0, 1, _labelled, 200))
     msgs = [SimpleNamespace(who="Bartholomew", content=LONG)]
-    tiny = fold.fold_chunks(msgs, 0, 1, _labelled, budget=40)     # prefix 26 > budget // 2
-    assert not any("(continued)" in t for _, t in tiny) and all(len(t) <= 40 for _, t in tiny)
+    tiny = fold.fold_chunks(msgs, 0, 1, _labelled, budget=48)     # prefix 25 > 48 // 2
+    assert not any("(continued)" in t for _, t in tiny) and all(len(t) <= 48 for _, t in tiny)
+    edge = fold.fold_chunks(msgs, 0, 1, _labelled, budget=50)     # prefix 25 == 50 // 2: kept
+    assert all(t.startswith("Bartholomew (continued): ") and len(t) <= 50 for _, t in edge[1:])
 
 
 def test_a_turn_that_fits_is_never_prefixed():
     msgs = [SimpleNamespace(who="Brian", content="short"), SimpleNamespace(who="Mira", content="ok")]
     assert fold.fold_chunks(msgs, 0, 2, _labelled, budget=200) == [(2, "Brian: short\nMira: ok")]
+
+
+def _spaced(ms):
+    return "\n\n".join(f"{m.who}: {m.content}" for m in ms)
+
+
+def test_a_render_with_wider_joins_never_splits_several_turns():
+    # Turns joined by blank lines render longer than their per-turn sizes add up to. The span
+    # gives a turn back instead of being cut, so no piece mixes speakers under one label.
+    msgs = [SimpleNamespace(who=w, content=" ".join(["x"] * 21)) for w in ("Brian", "Mira", "Zedd", "Quin")]
+    budget = sum(len(_spaced([m])) + 1 for m in msgs)            # what the per-turn sizes add to
+    assert len(_spaced(msgs)) > budget                            # the real render is longer
+    chunks = fold.fold_chunks(msgs, 0, 4, _spaced, budget=budget)
+    assert [e for e, _ in chunks] == [3, 4]
+    assert all(len(t) <= budget and "(continued)" not in t for _, t in chunks)
+    assert chunks[1][1].startswith("Quin: ")

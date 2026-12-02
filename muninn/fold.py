@@ -84,7 +84,7 @@ def fold_chunks(messages: Sequence, start: int, upto: int,
     counts against `budget`: every piece, prefix included, fits.
     """
     chunks: list[tuple[int, str]] = []
-    for lo, hi, pieces in _spans(messages, start, upto, render, budget, continued):
+    for lo, hi, pieces, _text in _spans(messages, start, upto, render, budget, continued):
         # A turn too long for one pass is folded in several, never cut short. Only the
         # last piece ends at `hi`: the others end at `lo`, so a caller that records its
         # progress after each pass never marks the turn folded before all of it is.
@@ -93,12 +93,13 @@ def fold_chunks(messages: Sequence, start: int, upto: int,
 
 
 def _spans(messages: Sequence, start: int, upto: int, render: Callable[[Sequence], str],
-           budget: int, continued: Continued = continued_label) -> list[tuple[int, int, list[str]]]:
-    """The passes of [start, upto) as (lo, hi, pieces): turns [lo, hi) rendered and cut to
-    `budget`. One piece, unless it is a single turn longer than the whole budget; then the
-    pieces after the first carry `continued(label)`. Spans that render to nothing
+           budget: int, continued: Continued = continued_label
+           ) -> list[tuple[int, int, list[str], str]]:
+    """The passes of [start, upto) as (lo, hi, pieces, text): turns [lo, hi) rendered (`text`)
+    and cut to `budget`. One piece, unless it is a single turn longer than the whole budget;
+    then the pieces after the first carry `continued(label)`. Spans that render to nothing
     (system-only stretches) are left out."""
-    spans: list[tuple[int, int, list[str]]] = []
+    spans: list[tuple[int, int, list[str], str]] = []
     lo = start
     while lo < upto:
         hi, size = lo, 0
@@ -110,8 +111,15 @@ def _spans(messages: Sequence, start: int, upto: int, render: Callable[[Sequence
             hi += 1
         hi = max(hi, lo + 1)          # one turn longer than the whole budget: take it alone
         text = render(messages[lo:hi])
+        # The per-turn sizes above assume turns are joined by one character. A render that
+        # joins them with more (blank lines, headers) can overshoot: give turns back until the
+        # span fits, so only a single turn is ever cut into pieces.
+        while hi - lo > 1 and len(text) > budget:
+            hi -= 1
+            text = render(messages[lo:hi])
         if text.strip():              # skip system-only stretches
-            spans.append((lo, hi, _pieces(text, budget, continued)))
+            pieces = _pieces(text, budget, continued) if hi - lo == 1 else [text]
+            spans.append((lo, hi, pieces, text))
         lo = hi
     return spans
 
@@ -225,18 +233,13 @@ async def drive(messages: Sequence, start: int, upto: int, render: Callable[[Seq
         spans = _spans(messages, start, upto, render, budget, continued)
     except Exception as exc:                      # noqa: BLE001 — best effort
         return _stop(run, f"failed: {exc}", start, upto, 0)
-    for lo, hi, texts in spans:
+    for lo, hi, texts, rendered in spans:
         u_start = run.end                         # a unit also covers a skipped stretch before it
         try:
             work = clone(run.state)
         except Exception as exc:                  # noqa: BLE001 — a state deepcopy can't copy
             return _stop(run, f"failed: {exc}", u_start, hi, 0)
-        whole = texts[0]
-        if len(texts) > 1:                        # a split turn: render it whole, not re-joined
-            try:
-                whole = render(messages[lo:hi])
-            except Exception:                     # noqa: BLE001 — fall back to the pieces
-                whole = "\n".join(texts)
+        whole = rendered                          # the unit as rendered, never the prefixed pieces
         done = 0
         for i, transcript in enumerate(texts, start=1):
             final = i == len(texts)
