@@ -11,7 +11,7 @@ from __future__ import annotations
 import copy
 import inspect
 from dataclasses import dataclass
-from typing import Any, Awaitable, Callable, Sequence, Union
+from typing import Any, Awaitable, Callable, Optional, Sequence, Union
 
 from muninn import context
 
@@ -41,9 +41,21 @@ def fold_budget(context_tokens: int) -> int:
     return context.fold_transcript_chars(context_tokens, FOLD_RESERVE_TOKENS)
 
 
+LABEL_MAX_CHARS = 40         # the longest speaker label repeated on a split turn's later pieces
+
+
+def continued_label(label: str) -> str:
+    """The default prefix for the later pieces of a split turn: "Brian (continued): "."""
+    return f"{label} (continued): "
+
+
+Continued = Optional[Callable[[str], str]]
+
+
 def fold_chunks(messages: Sequence, start: int, upto: int,
                 render: Callable[[Sequence], str],
-                budget: int = FOLD_TRANSCRIPT_CHARS) -> list[tuple[int, str]]:
+                budget: int = FOLD_TRANSCRIPT_CHARS, *,
+                continued: Continued = continued_label) -> list[tuple[int, str]]:
     """Split [start, upto) into (end_index, transcript) passes that each fit `budget`.
 
     `render(messages)` turns a slice of turns into transcript text (speaker labels,
@@ -63,9 +75,16 @@ def fold_chunks(messages: Sequence, start: int, upto: int,
     That holds inside one turn too: a turn longer than the whole budget becomes
     several passes, and every pass but its last ends at the turn's own index
     (so end indices may repeat, but never go backwards).
+
+    Only the first of those pieces starts with the speaker label `render` wrote
+    ("Brian: ..."), so the later ones get `continued(label)` in front ("Brian
+    (continued): ...") and the model still knows who is talking (#14). The label is
+    the text before the turn's first ": ", up to LABEL_MAX_CHARS with no newline;
+    a render without one, or `continued=None`, leaves the pieces bare. The prefix
+    counts against `budget`: every piece, prefix included, fits.
     """
     chunks: list[tuple[int, str]] = []
-    for lo, hi, pieces in _spans(messages, start, upto, render, budget):
+    for lo, hi, pieces in _spans(messages, start, upto, render, budget, continued):
         # A turn too long for one pass is folded in several, never cut short. Only the
         # last piece ends at `hi`: the others end at `lo`, so a caller that records its
         # progress after each pass never marks the turn folded before all of it is.
@@ -74,10 +93,11 @@ def fold_chunks(messages: Sequence, start: int, upto: int,
 
 
 def _spans(messages: Sequence, start: int, upto: int, render: Callable[[Sequence], str],
-           budget: int) -> list[tuple[int, int, list[str]]]:
+           budget: int, continued: Continued = continued_label) -> list[tuple[int, int, list[str]]]:
     """The passes of [start, upto) as (lo, hi, pieces): turns [lo, hi) rendered and cut to
-    `budget`. One piece, unless it is a single turn longer than the whole budget. Spans
-    that render to nothing (system-only stretches) are left out."""
+    `budget`. One piece, unless it is a single turn longer than the whole budget; then the
+    pieces after the first carry `continued(label)`. Spans that render to nothing
+    (system-only stretches) are left out."""
     spans: list[tuple[int, int, list[str]]] = []
     lo = start
     while lo < upto:
@@ -91,9 +111,32 @@ def _spans(messages: Sequence, start: int, upto: int, render: Callable[[Sequence
         hi = max(hi, lo + 1)          # one turn longer than the whole budget: take it alone
         text = render(messages[lo:hi])
         if text.strip():              # skip system-only stretches
-            spans.append((lo, hi, _split(text, budget)))
+            spans.append((lo, hi, _pieces(text, budget, continued)))
         lo = hi
     return spans
+
+
+def _label(text: str) -> str:
+    """The speaker label `render` put at the start of a turn ("Brian" in "Brian: hi"), or ""."""
+    head, sep, _ = text.partition(": ")
+    if sep and head.strip() and len(head) <= LABEL_MAX_CHARS and "\n" not in head:
+        return head.strip()
+    return ""
+
+
+def _pieces(text: str, budget: int, continued: Continued) -> list[str]:
+    """`text` cut to `budget`, the pieces after the first prefixed with `continued(label)`.
+    A prefix that would leave a piece less than half the budget is dropped: the words matter
+    more than the reminder."""
+    if len(text) <= budget:
+        return [text]
+    label = _label(text) if continued else ""
+    prefix = continued(label) if label else ""
+    if not prefix or len(prefix) > budget // 2:
+        return _split(text, budget)
+    first = _split(text, budget)[0]
+    rest = text[len(first):].lstrip()
+    return [first] + [prefix + p for p in _split(rest, budget - len(prefix))] if rest else [first]
 
 
 def _split(text: str, budget: int) -> list[str]:
@@ -149,7 +192,8 @@ Step = Callable[[Any, Pass], Union[Any, Awaitable[Any]]]
 
 async def drive(messages: Sequence, start: int, upto: int, render: Callable[[Sequence], str],
                 step: Step, state: Any, *, budget: int = FOLD_TRANSCRIPT_CHARS,
-                clone: Callable[[Any], Any] = copy.deepcopy) -> Run:
+                clone: Callable[[Any], Any] = copy.deepcopy,
+                continued: Continued = continued_label) -> Run:
     """Fold turns [start, upto) pass by pass, committing only whole turns.
 
     The passes are `fold_chunks`'. `step(state, p)` (sync or async) is called once per
@@ -160,6 +204,9 @@ async def drive(messages: Sequence, start: int, upto: int, render: Callable[[Seq
     the committed state (`clone`) and is committed only after its last piece. A refusal or
     an exception part-way through drops the copy, so `Run.state` and `Run.end` never hold
     part of a turn: no half-folded turn in a summary that still counts it as unfolded.
+
+    The later pieces of a split turn name their speaker again (`continued`, as in
+    `fold_chunks`); `Pass.text` stays the turn as rendered.
 
     `Pass.messages` (the unit's turns) is given on the final piece only, so per-turn work
     such as fact extraction runs once per turn. `Pass.text` is the whole unit's transcript.
@@ -175,7 +222,7 @@ async def drive(messages: Sequence, start: int, upto: int, render: Callable[[Seq
     if upto <= start:
         return run
     try:
-        spans = _spans(messages, start, upto, render, budget)
+        spans = _spans(messages, start, upto, render, budget, continued)
     except Exception as exc:                      # noqa: BLE001 — best effort
         return _stop(run, f"failed: {exc}", start, upto, 0)
     for lo, hi, texts in spans:

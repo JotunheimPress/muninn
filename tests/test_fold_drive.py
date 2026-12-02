@@ -160,3 +160,14 @@ def test_clone_or_render_failing_stops_without_raising():
 def test_upto_past_the_end_is_clamped():
     run = _run(_turns("a" * 60, "b" * 60), _collect, [], upto=9)
     assert run.end == 2
+
+
+def test_drive_labels_later_pieces_and_keeps_text_as_rendered():
+    msgs = [M(role="user", content=LONG)]
+    seen = []
+    render = lambda ms: "\n".join(f"Brian: {m.content}" for m in ms)
+    run = asyncio.run(fold.drive(msgs, 0, 1, render, lambda s, p: seen.append(p) or s, [], budget=100))
+    assert run.end == 1 and len(seen) > 2
+    assert seen[0].transcript.startswith("Brian: ")
+    assert all(p.transcript.startswith("Brian (continued): ") for p in seen[1:])
+    assert all(p.text == "Brian: " + LONG for p in seen)

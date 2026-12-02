@@ -128,7 +128,7 @@ sequenceDiagram
 | Module | What |
 |---|---|
 | `context` | effective window (setting vs backend), token estimate, `fit_history`, fold budget |
-| `fold` | `drive` (runs the fold passes and commits only whole turns: a refused pass never leaves half a turn folded), `fold_chunks` (context-sized passes, never truncation), `fold_budget` |
+| `fold` | `drive` (runs the fold passes and commits only whole turns: a refused pass never leaves half a turn folded), `fold_chunks` (context-sized passes, never truncation; a split turn's later pieces repeat its speaker label), `fold_budget` |
 | `recall` | an index per scope, `index_add` / `index_search` (margin gate) / `recall_block`; `index_count`, `index_trim`, `index_keyword_search`. The path's suffix picks the store: `.npz` (one numpy file, rewritten on each change) or `.db` (SQLite, a row per entry, FTS5 keyword index; an `.npz` sibling is imported once, or kept as `.unreadable` / `.unimported` when it can't be; a `.db` is never deleted, even empty; vectors of another length are refused). Writes to one index are serialised per process; only `.db` is safe across processes. `max_vectors` caps a scope (None: no cap) |
 | `facts` | `dedupe_facts` (embedding cosine, string fallback); `match_facts` says which stored item a candidate repeats; a veto keeps facts that swap a name, place or number; opt-in lexical reword check without the embedder |
 | `reinforce` | items keep the days they were restated; ACT-R strength; `evict` drops the weakest auto item first, newest quarter protected, curated last. Used by `episodic.add_notes` and `consolidate.append_items` (`Bullet`, `sync`). Ported in spirit from [claude-mem](https://github.com/thedotmack/claude-mem) (Apache-2.0) |

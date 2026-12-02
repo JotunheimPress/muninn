@@ -560,63 +560,107 @@
    ],
    [
     19,
-    "dog lantern paramedic Lisbon brother trip mother"
+    "narrator (continued): dog lantern paramedic Lisbon"
    ],
    [
     19,
-    "night storm Lisbon market Leeds paramedic brother"
+    "narrator (continued): brother trip mother night"
    ],
    [
     19,
-    "rain paramedic market the tea Biscuit night"
+    "narrator (continued): storm Lisbon market Leeds"
    ],
    [
     19,
-    "paramedic Leeds sister Biscuit guitar birthday"
+    "narrator (continued): paramedic brother rain"
    ],
    [
     19,
-    "lantern cat tea cat dog the book garden lantern"
+    "narrator (continued): paramedic market the tea"
    ],
    [
     19,
-    "train lantern Nadia birthday market dog birthday"
+    "narrator (continued): Biscuit night paramedic"
    ],
    [
     19,
-    "storm trip rain the night paramedic birthday"
+    "narrator (continued): Leeds sister Biscuit guitar"
    ],
    [
     19,
-    "harbour market train tea market dog letter harbour"
+    "narrator (continued): birthday lantern cat tea cat"
    ],
    [
     19,
-    "rain book cat Leeds market guitar rain ship"
+    "narrator (continued): dog the book garden lantern"
    ],
    [
     19,
-    "paramedic Leeds Biscuit promise allergic brother"
+    "narrator (continued): train lantern Nadia birthday"
    ],
    [
     19,
-    "tea dog birthday the letter dog letter birthday"
+    "narrator (continued): market dog birthday storm"
    ],
    [
     19,
-    "Leeds sister promise storm guitar mother coffee"
+    "narrator (continued): trip rain the night"
    ],
    [
     19,
-    "ship Leeds market the train harbour harbour letter"
+    "narrator (continued): paramedic birthday harbour"
    ],
    [
     19,
-    "book Leeds cat book train letter weld book letter"
+    "narrator (continued): market train tea market dog"
+   ],
+   [
+    19,
+    "narrator (continued): letter harbour rain book cat"
+   ],
+   [
+    19,
+    "narrator (continued): Leeds market guitar rain"
+   ],
+   [
+    19,
+    "narrator (continued): ship paramedic Leeds Biscuit"
+   ],
+   [
+    19,
+    "narrator (continued): promise allergic brother tea"
+   ],
+   [
+    19,
+    "narrator (continued): dog birthday the letter dog"
+   ],
+   [
+    19,
+    "narrator (continued): letter birthday Leeds sister"
+   ],
+   [
+    19,
+    "narrator (continued): promise storm guitar mother"
+   ],
+   [
+    19,
+    "narrator (continued): coffee ship Leeds market the"
+   ],
+   [
+    19,
+    "narrator (continued): train harbour harbour letter"
+   ],
+   [
+    19,
+    "narrator (continued): book Leeds cat book train"
+   ],
+   [
+    19,
+    "narrator (continued): letter weld book letter"
    ],
    [
     20,
-    "storm"
+    "narrator (continued): storm"
    ],
    [
     20,
@@ -624,55 +668,83 @@
    ],
    [
     20,
-    "guitar rain brother paramedic sister Nadia rain"
+    "user (continued): guitar rain brother paramedic"
    ],
    [
     20,
-    "sailing mother dog train garden dog Lisbon sister"
+    "user (continued): sister Nadia rain sailing mother"
    ],
    [
     20,
-    "lantern Biscuit Nadia dog garden harbour Leeds"
+    "user (continued): dog train garden dog Lisbon"
    ],
    [
     20,
-    "storm peanuts brother book promise market lantern"
+    "user (continued): sister lantern Biscuit Nadia dog"
    ],
    [
     20,
-    "dog coffee train sister dog allergic Nadia train"
+    "user (continued): garden harbour Leeds storm"
    ],
    [
     20,
-    "promise harbour sister peanuts letter night train"
+    "user (continued): peanuts brother book promise"
    ],
    [
     20,
-    "guitar promise the coffee birthday letter train"
+    "user (continued): market lantern dog coffee train"
    ],
    [
     20,
-    "Tom allergic allergic dog harbour market letter"
+    "user (continued): sister dog allergic Nadia train"
    ],
    [
     20,
-    "brother guitar dog book train promise train"
+    "user (continued): promise harbour sister peanuts"
    ],
    [
     20,
-    "birthday peanuts guitar guitar brother sailing"
+    "user (continued): letter night train guitar"
    ],
    [
     20,
-    "peanuts ship dog peanuts guitar letter rain sister"
+    "user (continued): promise the coffee birthday"
    ],
    [
     20,
-    "letter ship market market brother cat Nadia"
+    "user (continued): letter train Tom allergic"
+   ],
+   [
+    20,
+    "user (continued): allergic dog harbour market"
+   ],
+   [
+    20,
+    "user (continued): letter brother guitar dog book"
+   ],
+   [
+    20,
+    "user (continued): train promise train birthday"
+   ],
+   [
+    20,
+    "user (continued): peanuts guitar guitar brother"
+   ],
+   [
+    20,
+    "user (continued): sailing peanuts ship dog peanuts"
+   ],
+   [
+    20,
+    "user (continued): guitar letter rain sister letter"
+   ],
+   [
+    20,
+    "user (continued): ship market market brother cat"
    ],
    [
     21,
-    "promise sister sailing"
+    "user (continued): Nadia promise sister sailing"
    ],
    [
     22,
@@ -680,67 +752,99 @@
    ],
    [
     22,
-    "promise brother promise train guitar promise"
+    "char (continued): promise brother promise train"
    ],
    [
     22,
-    "market Bill storm cat birthday train ship book"
+    "char (continued): guitar promise market Bill storm"
    ],
    [
     22,
-    "promise Bill book cat garden tea book the Leeds"
+    "char (continued): cat birthday train ship book"
    ],
    [
     22,
-    "Lisbon trip book storm lantern Leeds lantern"
+    "char (continued): promise Bill book cat garden tea"
    ],
    [
     22,
-    "sailing sailing harbour Tom the rain coffee guitar"
+    "char (continued): book the Leeds Lisbon trip book"
    ],
    [
     22,
-    "brother dog rain Biscuit market allergic allergic"
+    "char (continued): storm lantern Leeds lantern"
    ],
    [
     22,
-    "Lisbon rain sailing paramedic Bill Biscuit"
+    "char (continued): sailing sailing harbour Tom the"
    ],
    [
     22,
-    "birthday rain garden garden weld promise Nadia"
+    "char (continued): rain coffee guitar brother dog"
    ],
    [
     22,
-    "brother sailing Lisbon ship storm promise tea tea"
+    "char (continued): rain Biscuit market allergic"
    ],
    [
     22,
-    "tea market Lisbon Biscuit cat harbour allergic"
+    "char (continued): allergic Lisbon rain sailing"
    ],
    [
     22,
-    "ship train letter Nadia birthday night garden"
+    "char (continued): paramedic Bill Biscuit birthday"
    ],
    [
     22,
-    "birthday ship rain Nadia Biscuit sailing guitar"
+    "char (continued): rain garden garden weld promise"
    ],
    [
     22,
-    "lantern night brother lantern mother cat tea"
+    "char (continued): Nadia brother sailing Lisbon"
    ],
    [
     22,
-    "harbour brother market trip Leeds ship promise"
+    "char (continued): ship storm promise tea tea tea"
    ],
    [
     22,
-    "Nadia Lisbon lantern tea Nadia mother birthday"
+    "char (continued): market Lisbon Biscuit cat"
+   ],
+   [
+    22,
+    "char (continued): harbour allergic ship train"
+   ],
+   [
+    22,
+    "char (continued): letter Nadia birthday night"
+   ],
+   [
+    22,
+    "char (continued): garden birthday ship rain Nadia"
+   ],
+   [
+    22,
+    "char (continued): Biscuit sailing guitar lantern"
+   ],
+   [
+    22,
+    "char (continued): night brother lantern mother cat"
+   ],
+   [
+    22,
+    "char (continued): tea harbour brother market trip"
+   ],
+   [
+    22,
+    "char (continued): Leeds ship promise Nadia Lisbon"
+   ],
+   [
+    22,
+    "char (continued): lantern tea Nadia mother"
    ],
    [
     23,
-    "book allergic"
+    "char (continued): birthday book allergic"
    ],
    [
     23,
@@ -748,39 +852,71 @@
    ],
    [
     23,
-    "storm storm the Lisbon Lisbon weld brother market"
+    "narrator (continued): storm storm the Lisbon"
    ],
    [
     23,
-    "Nadia Bill market trip garden tea tea dog storm"
+    "narrator (continued): Lisbon weld brother market"
    ],
    [
     23,
-    "sister Nadia Leeds peanuts peanuts peanuts lantern"
+    "narrator (continued): Nadia Bill market trip"
    ],
    [
     23,
-    "guitar book trip book brother train Leeds coffee"
+    "narrator (continued): garden tea tea dog storm"
    ],
    [
     23,
-    "harbour cat coffee letter night Leeds ship"
+    "narrator (continued): sister Nadia Leeds peanuts"
    ],
    [
     23,
-    "paramedic mother the weld trip sailing brother"
+    "narrator (continued): peanuts peanuts lantern"
    ],
    [
     23,
-    "Nadia trip rain letter Biscuit allergic coffee"
+    "narrator (continued): guitar book trip book"
    ],
    [
     23,
-    "Leeds lantern promise peanuts sailing sailing book"
+    "narrator (continued): brother train Leeds coffee"
+   ],
+   [
+    23,
+    "narrator (continued): harbour cat coffee letter"
+   ],
+   [
+    23,
+    "narrator (continued): night Leeds ship paramedic"
+   ],
+   [
+    23,
+    "narrator (continued): mother the weld trip sailing"
+   ],
+   [
+    23,
+    "narrator (continued): brother Nadia trip rain"
+   ],
+   [
+    23,
+    "narrator (continued): letter Biscuit allergic"
+   ],
+   [
+    23,
+    "narrator (continued): coffee Leeds lantern promise"
+   ],
+   [
+    23,
+    "narrator (continued): peanuts sailing sailing book"
+   ],
+   [
+    23,
+    "narrator (continued): weld weld dog dog trip"
    ],
    [
     24,
-    "weld weld dog dog trip peanuts lantern the"
+    "narrator (continued): peanuts lantern the"
    ],
    [
     24,
@@ -788,19 +924,31 @@
    ],
    [
     24,
-    "mother birthday allergic promise Bill weld promise"
+    "narrator (continued): mother birthday allergic"
    ],
    [
     24,
-    "mother allergic letter sailing promise dog Tom the"
+    "narrator (continued): promise Bill weld promise"
    ],
    [
     24,
-    "Bill birthday letter guitar Bill dog birthday"
+    "narrator (continued): mother allergic letter"
+   ],
+   [
+    24,
+    "narrator (continued): sailing promise dog Tom the"
+   ],
+   [
+    24,
+    "narrator (continued): Bill birthday letter guitar"
+   ],
+   [
+    24,
+    "narrator (continued): Bill dog birthday coffee"
    ],
    [
     25,
-    "coffee rain tea"
+    "narrator (continued): rain tea"
    ],
    [
     25,
@@ -808,11 +956,15 @@
    ],
    [
     25,
-    "Lisbon Biscuit dog letter market cat promise"
+    "narrator (continued): Lisbon Biscuit dog letter"
+   ],
+   [
+    25,
+    "narrator (continued): market cat promise Lisbon"
    ],
    [
     26,
-    "Lisbon promise cat"
+    "narrator (continued): promise cat"
    ],
    [
     26,
@@ -820,47 +972,79 @@
    ],
    [
     26,
-    "Biscuit storm coffee book Biscuit allergic brother"
+    "narrator (continued): Biscuit storm coffee book"
    ],
    [
     26,
-    "tea harbour coffee guitar cat Tom book market tea"
+    "narrator (continued): Biscuit allergic brother tea"
    ],
    [
     26,
-    "rain sailing train ship Lisbon Lisbon garden"
+    "narrator (continued): harbour coffee guitar cat"
    ],
    [
     26,
-    "sailing night ship sailing letter trip Bill Nadia"
+    "narrator (continued): Tom book market tea rain"
    ],
    [
     26,
-    "promise harbour Tom brother harbour guitar"
+    "narrator (continued): sailing train ship Lisbon"
    ],
    [
     26,
-    "paramedic lantern lantern garden dog cat mother"
+    "narrator (continued): Lisbon garden sailing night"
    ],
    [
     26,
-    "dog guitar ship book paramedic tea night harbour"
+    "narrator (continued): ship sailing letter trip"
    ],
    [
     26,
-    "guitar Tom Bill birthday Lisbon garden ship cat"
+    "narrator (continued): Bill Nadia promise harbour"
    ],
    [
     26,
-    "trip night garden trip Tom weld tea garden trip"
+    "narrator (continued): Tom brother harbour guitar"
    ],
    [
     26,
-    "peanuts harbour harbour peanuts market guitar"
+    "narrator (continued): paramedic lantern lantern"
+   ],
+   [
+    26,
+    "narrator (continued): garden dog cat mother dog"
+   ],
+   [
+    26,
+    "narrator (continued): guitar ship book paramedic"
+   ],
+   [
+    26,
+    "narrator (continued): tea night harbour guitar Tom"
+   ],
+   [
+    26,
+    "narrator (continued): Bill birthday Lisbon garden"
+   ],
+   [
+    26,
+    "narrator (continued): ship cat trip night garden"
+   ],
+   [
+    26,
+    "narrator (continued): trip Tom weld tea garden"
+   ],
+   [
+    26,
+    "narrator (continued): trip peanuts harbour harbour"
+   ],
+   [
+    26,
+    "narrator (continued): peanuts market guitar"
    ],
    [
     27,
-    "peanuts"
+    "narrator (continued): peanuts"
    ],
    [
     27,
@@ -868,39 +1052,59 @@
    ],
    [
     27,
-    "allergic mother Nadia allergic harbour promise"
+    "user (continued): allergic mother Nadia allergic"
    ],
    [
     27,
-    "night dog Tom Leeds Tom allergic Lisbon train"
+    "user (continued): harbour promise night dog Tom"
    ],
    [
     27,
-    "train paramedic Tom coffee sister peanuts Nadia"
+    "user (continued): Leeds Tom allergic Lisbon train"
    ],
    [
     27,
-    "Biscuit sailing brother lantern Leeds peanuts"
+    "user (continued): train paramedic Tom coffee"
    ],
    [
     27,
-    "night lantern mother coffee trip sailing garden"
+    "user (continued): sister peanuts Nadia Biscuit"
    ],
    [
     27,
-    "Nadia paramedic weld allergic night Biscuit night"
+    "user (continued): sailing brother lantern Leeds"
    ],
    [
     27,
-    "Lisbon guitar lantern brother mother letter Nadia"
+    "user (continued): peanuts night lantern mother"
    ],
    [
     27,
-    "sister weld Leeds trip sister Bill the weld Bill"
+    "user (continued): coffee trip sailing garden Nadia"
+   ],
+   [
+    27,
+    "user (continued): paramedic weld allergic night"
+   ],
+   [
+    27,
+    "user (continued): Biscuit night Lisbon guitar"
+   ],
+   [
+    27,
+    "user (continued): lantern brother mother letter"
+   ],
+   [
+    27,
+    "user (continued): Nadia sister weld Leeds trip"
+   ],
+   [
+    27,
+    "user (continued): sister Bill the weld Bill"
    ],
    [
     28,
-    "harbour train"
+    "user (continued): harbour train"
    ]
   ],
   [
@@ -910,39 +1114,63 @@
    ],
    [
     1,
-    "Nadia cat Nadia allergic harbour book mother"
+    "user (continued): Nadia cat Nadia allergic harbour"
    ],
    [
     1,
-    "coffee garden paramedic market market brother"
+    "user (continued): book mother coffee garden"
    ],
    [
     1,
-    "peanuts train letter mother Leeds brother mother"
+    "user (continued): paramedic market market brother"
    ],
    [
     1,
-    "mother paramedic harbour trip Lisbon brother tea"
+    "user (continued): peanuts train letter mother"
    ],
    [
     1,
-    "Biscuit night the peanuts sailing ship night"
+    "user (continued): Leeds brother mother mother"
    ],
    [
     1,
-    "market harbour harbour the book guitar night storm"
+    "user (continued): paramedic harbour trip Lisbon"
    ],
    [
     1,
-    "brother trip trip lantern tea birthday paramedic"
+    "user (continued): brother tea Biscuit night the"
    ],
    [
     1,
-    "harbour dog dog Nadia tea train sailing peanuts"
+    "user (continued): peanuts sailing ship night"
+   ],
+   [
+    1,
+    "user (continued): market harbour harbour the book"
+   ],
+   [
+    1,
+    "user (continued): guitar night storm brother trip"
+   ],
+   [
+    1,
+    "user (continued): trip lantern tea birthday"
+   ],
+   [
+    1,
+    "user (continued): paramedic harbour dog dog Nadia"
+   ],
+   [
+    1,
+    "user (continued): tea train sailing peanuts storm"
+   ],
+   [
+    1,
+    "user (continued): tea brother brother peanuts Tom"
    ],
    [
     2,
-    "storm tea brother brother peanuts Tom trip"
+    "user (continued): trip"
    ],
    [
     2,
@@ -950,19 +1178,23 @@
    ],
    [
     2,
-    "paramedic guitar tea cat allergic cat allergic"
+    "user (continued): paramedic guitar tea cat"
    ],
    [
     2,
-    "Biscuit Bill allergic trip coffee the cat sister"
+    "user (continued): allergic cat allergic Biscuit"
    ],
    [
     2,
-    "birthday Biscuit trip night night Biscuit storm"
+    "user (continued): Bill allergic trip coffee the"
+   ],
+   [
+    2,
+    "user (continued): cat sister birthday Biscuit trip"
    ],
    [
     3,
-    "sister"
+    "user (continued): night night Biscuit storm sister"
    ],
    [
     3,
@@ -970,23 +1202,39 @@
    ],
    [
     3,
-    "allergic allergic train lantern Tom cat sister"
+    "narrator (continued): allergic allergic train"
    ],
    [
     3,
-    "Leeds Biscuit storm guitar Nadia trip tea garden"
+    "narrator (continued): lantern Tom cat sister Leeds"
    ],
    [
     3,
-    "garden Lisbon rain lantern guitar lantern cat"
+    "narrator (continued): Biscuit storm guitar Nadia"
    ],
    [
     3,
-    "sister storm tea allergic Nadia Nadia coffee"
+    "narrator (continued): trip tea garden garden"
+   ],
+   [
+    3,
+    "narrator (continued): Lisbon rain lantern guitar"
+   ],
+   [
+    3,
+    "narrator (continued): lantern cat sister storm tea"
+   ],
+   [
+    3,
+    "narrator (continued): allergic Nadia Nadia coffee"
+   ],
+   [
+    3,
+    "narrator (continued): market harbour night Lisbon"
    ],
    [
     4,
-    "market harbour night Lisbon promise"
+    "narrator (continued): promise"
    ]
   ],
   [
@@ -1012,39 +1260,59 @@
    ],
    [
     7,
-    "paramedic Biscuit Nadia promise Biscuit dog the"
+    "user (continued): paramedic Biscuit Nadia promise"
    ],
    [
     7,
-    "mother ship harbour rain letter Lisbon Leeds"
+    "user (continued): Biscuit dog the mother ship"
    ],
    [
     7,
-    "birthday market market harbour harbour promise"
+    "user (continued): harbour rain letter Lisbon Leeds"
    ],
    [
     7,
-    "Nadia guitar guitar brother market rain cat weld"
+    "user (continued): birthday market market harbour"
    ],
    [
     7,
-    "the promise allergic allergic peanuts book dog"
+    "user (continued): harbour promise Nadia guitar"
    ],
    [
     7,
-    "birthday book paramedic Tom Leeds the brother"
+    "user (continued): guitar brother market rain cat"
    ],
    [
     7,
-    "mother brother storm Nadia promise trip brother"
+    "user (continued): weld the promise allergic"
    ],
    [
     7,
-    "storm rain paramedic brother sailing sailing"
+    "user (continued): allergic peanuts book dog"
+   ],
+   [
+    7,
+    "user (continued): birthday book paramedic Tom"
+   ],
+   [
+    7,
+    "user (continued): Leeds the brother mother brother"
+   ],
+   [
+    7,
+    "user (continued): storm Nadia promise trip brother"
+   ],
+   [
+    7,
+    "user (continued): storm rain paramedic brother"
+   ],
+   [
+    7,
+    "user (continued): sailing sailing garden trip"
    ],
    [
     8,
-    "garden trip letter sister Tom Nadia"
+    "user (continued): letter sister Tom Nadia"
    ],
    [
     8,
@@ -1052,47 +1320,79 @@
    ],
    [
     8,
-    "weld Tom book sailing birthday cat ship promise"
+    "narrator (continued): weld Tom book sailing"
    ],
    [
     8,
-    "dog sister peanuts Nadia Nadia weld Bill tea"
+    "narrator (continued): birthday cat ship promise"
    ],
    [
     8,
-    "brother storm allergic promise weld garden rain"
+    "narrator (continued): dog sister peanuts Nadia"
    ],
    [
     8,
-    "Nadia tea sister market coffee storm Nadia rain"
+    "narrator (continued): Nadia weld Bill tea brother"
    ],
    [
     8,
-    "cat train Leeds guitar rain Nadia storm trip ship"
+    "narrator (continued): storm allergic promise weld"
    ],
    [
     8,
-    "lantern allergic peanuts dog dog guitar storm"
+    "narrator (continued): garden rain Nadia tea sister"
    ],
    [
     8,
-    "mother sister sailing brother coffee Biscuit"
+    "narrator (continued): market coffee storm Nadia"
    ],
    [
     8,
-    "sailing Leeds Lisbon mother guitar sailing peanuts"
+    "narrator (continued): rain cat train Leeds guitar"
    ],
    [
     8,
-    "garden trip sailing Bill peanuts Bill tea book"
+    "narrator (continued): rain Nadia storm trip ship"
    ],
    [
     8,
-    "birthday the guitar sister allergic harbour"
+    "narrator (continued): lantern allergic peanuts dog"
+   ],
+   [
+    8,
+    "narrator (continued): dog guitar storm mother"
+   ],
+   [
+    8,
+    "narrator (continued): sister sailing brother"
+   ],
+   [
+    8,
+    "narrator (continued): coffee Biscuit sailing Leeds"
+   ],
+   [
+    8,
+    "narrator (continued): Lisbon mother guitar sailing"
+   ],
+   [
+    8,
+    "narrator (continued): peanuts garden trip sailing"
+   ],
+   [
+    8,
+    "narrator (continued): Bill peanuts Bill tea book"
+   ],
+   [
+    8,
+    "narrator (continued): birthday the guitar sister"
+   ],
+   [
+    8,
+    "narrator (continued): allergic harbour allergic"
    ],
    [
     9,
-    "allergic sailing peanuts Tom ship"
+    "narrator (continued): sailing peanuts Tom ship"
    ]
   ],
   [
@@ -1108,47 +1408,71 @@
    ],
    [
     19,
-    "storm birthday birthday Nadia night letter Nadia"
+    "char (continued): storm birthday birthday Nadia"
    ],
    [
     19,
-    "brother dog garden garden coffee garden peanuts"
+    "char (continued): night letter Nadia brother dog"
    ],
    [
     19,
-    "harbour Biscuit tea promise harbour trip Biscuit"
+    "char (continued): garden garden coffee garden"
    ],
    [
     19,
-    "dog Lisbon market weld cat dog trip sailing train"
+    "char (continued): peanuts harbour Biscuit tea"
    ],
    [
     19,
-    "ship coffee brother trip Tom garden Lisbon promise"
+    "char (continued): promise harbour trip Biscuit dog"
    ],
    [
     19,
-    "harbour book Lisbon harbour harbour Leeds"
+    "char (continued): Lisbon market weld cat dog trip"
    ],
    [
     19,
-    "paramedic mother guitar birthday letter mother"
+    "char (continued): sailing train ship coffee"
    ],
    [
     19,
-    "ship train harbour Bill Leeds Biscuit Bill the"
+    "char (continued): brother trip Tom garden Lisbon"
    ],
    [
     19,
-    "brother guitar garden Tom sister lantern trip"
+    "char (continued): promise harbour book Lisbon"
    ],
    [
     19,
-    "market Lisbon dog birthday rain harbour allergic"
+    "char (continued): harbour harbour Leeds paramedic"
+   ],
+   [
+    19,
+    "char (continued): mother guitar birthday letter"
+   ],
+   [
+    19,
+    "char (continued): mother ship train harbour Bill"
+   ],
+   [
+    19,
+    "char (continued): Leeds Biscuit Bill the brother"
+   ],
+   [
+    19,
+    "char (continued): guitar garden Tom sister lantern"
+   ],
+   [
+    19,
+    "char (continued): trip market Lisbon dog birthday"
+   ],
+   [
+    19,
+    "char (continued): rain harbour allergic dog sister"
    ],
    [
     20,
-    "dog sister brother"
+    "char (continued): brother"
    ]
   ],
   [
@@ -1158,23 +1482,35 @@
    ],
    [
     1,
-    "birthday promise garden weld cat promise dog night"
+    "user (continued): birthday promise garden weld cat"
    ],
    [
     1,
-    "mother the guitar Lisbon promise book the night"
+    "user (continued): promise dog night mother the"
    ],
    [
     1,
-    "market paramedic train ship Tom Lisbon allergic"
+    "user (continued): guitar Lisbon promise book the"
    ],
    [
     1,
-    "Bill garden night peanuts garden rain storm"
+    "user (continued): night market paramedic train"
+   ],
+   [
+    1,
+    "user (continued): ship Tom Lisbon allergic Bill"
+   ],
+   [
+    1,
+    "user (continued): garden night peanuts garden rain"
+   ],
+   [
+    1,
+    "user (continued): storm peanuts ship market train"
    ],
    [
     2,
-    "peanuts ship market train coffee peanuts"
+    "user (continued): coffee peanuts"
    ],
    [
     2,
@@ -1182,15 +1518,19 @@
    ],
    [
     2,
-    "sailing Nadia ship Lisbon night garden brother the"
+    "narrator (continued): sailing Nadia ship Lisbon"
    ],
    [
     2,
-    "brother night train brother rain garden Lisbon"
+    "narrator (continued): night garden brother the"
+   ],
+   [
+    2,
+    "narrator (continued): brother night train brother"
    ],
    [
     3,
-    "letter"
+    "narrator (continued): rain garden Lisbon letter"
    ],
    [
     3,
@@ -1198,27 +1538,43 @@
    ],
    [
     3,
-    "harbour weld brother book peanuts garden guitar"
+    "char (continued): harbour weld brother book"
    ],
    [
     3,
-    "cat weld ship Nadia sister harbour storm garden"
+    "char (continued): peanuts garden guitar cat weld"
    ],
    [
     3,
-    "book Lisbon tea sailing brother allergic birthday"
+    "char (continued): ship Nadia sister harbour storm"
    ],
    [
     3,
-    "tea dog lantern cat harbour Tom letter promise"
+    "char (continued): garden book Lisbon tea sailing"
    ],
    [
     3,
-    "birthday letter allergic book garden peanuts rain"
+    "char (continued): brother allergic birthday tea"
+   ],
+   [
+    3,
+    "char (continued): dog lantern cat harbour Tom"
+   ],
+   [
+    3,
+    "char (continued): letter promise birthday letter"
+   ],
+   [
+    3,
+    "char (continued): allergic book garden peanuts"
+   ],
+   [
+    3,
+    "char (continued): rain night Leeds ship book"
    ],
    [
     4,
-    "night Leeds ship book sailing sailing"
+    "char (continued): sailing sailing"
    ],
    [
     4,
@@ -1226,15 +1582,23 @@
    ],
    [
     4,
-    "sailing book mother lantern train lantern the"
+    "user (continued): sailing book mother lantern"
    ],
    [
     4,
-    "birthday trip the book ship harbour sailing market"
+    "user (continued): train lantern the birthday trip"
+   ],
+   [
+    4,
+    "user (continued): the book ship harbour sailing"
+   ],
+   [
+    4,
+    "user (continued): market guitar tea lantern the"
    ],
    [
     5,
-    "guitar tea lantern the peanuts"
+    "user (continued): peanuts"
    ],
    [
     5,
@@ -1242,43 +1606,75 @@
    ],
    [
     5,
-    "rain paramedic Lisbon coffee sailing weld allergic"
+    "narrator (continued): rain paramedic Lisbon coffee"
    ],
    [
     5,
-    "garden weld night book ship coffee Leeds tea"
+    "narrator (continued): sailing weld allergic garden"
    ],
    [
     5,
-    "market Leeds sister coffee sister paramedic Leeds"
+    "narrator (continued): weld night book ship coffee"
    ],
    [
     5,
-    "letter paramedic the coffee night market harbour"
+    "narrator (continued): Leeds tea market Leeds"
    ],
    [
     5,
-    "sailing storm guitar trip guitar Tom allergic dog"
+    "narrator (continued): sister coffee sister"
    ],
    [
     5,
-    "night book book Tom brother sister sister the trip"
+    "narrator (continued): paramedic Leeds letter"
    ],
    [
     5,
-    "harbour garden brother harbour letter guitar tea"
+    "narrator (continued): paramedic the coffee night"
    ],
    [
     5,
-    "Leeds allergic garden lantern garden train book"
+    "narrator (continued): market harbour sailing storm"
    ],
    [
     5,
-    "promise allergic market night tea peanuts dog"
+    "narrator (continued): guitar trip guitar Tom"
+   ],
+   [
+    5,
+    "narrator (continued): allergic dog night book book"
+   ],
+   [
+    5,
+    "narrator (continued): Tom brother sister sister"
+   ],
+   [
+    5,
+    "narrator (continued): the trip harbour garden"
+   ],
+   [
+    5,
+    "narrator (continued): brother harbour letter"
+   ],
+   [
+    5,
+    "narrator (continued): guitar tea Leeds allergic"
+   ],
+   [
+    5,
+    "narrator (continued): garden lantern garden train"
+   ],
+   [
+    5,
+    "narrator (continued): book promise allergic market"
+   ],
+   [
+    5,
+    "narrator (continued): night tea peanuts dog garden"
    ],
    [
     6,
-    "garden cat weld Lisbon the"
+    "narrator (continued): cat weld Lisbon the"
    ],
    [
     7,
@@ -1286,39 +1682,67 @@
    ],
    [
     7,
-    "harbour market garden market weld letter allergic"
+    "narrator (continued): harbour market garden market"
    ],
    [
     7,
-    "trip paramedic paramedic guitar train ship mother"
+    "narrator (continued): weld letter allergic trip"
    ],
    [
     7,
-    "weld guitar storm Leeds tea brother sailing Bill"
+    "narrator (continued): paramedic paramedic guitar"
    ],
    [
     7,
-    "market the Bill tea promise peanuts night harbour"
+    "narrator (continued): train ship mother weld"
    ],
    [
     7,
-    "mother rain dog sister market rain cat guitar"
+    "narrator (continued): guitar storm Leeds tea"
    ],
    [
     7,
-    "train Tom Biscuit peanuts sister train guitar trip"
+    "narrator (continued): brother sailing Bill market"
    ],
    [
     7,
-    "Biscuit Leeds coffee night book guitar cat sailing"
+    "narrator (continued): the Bill tea promise peanuts"
    ],
    [
     7,
-    "weld storm trip coffee coffee birthday night"
+    "narrator (continued): night harbour mother rain"
+   ],
+   [
+    7,
+    "narrator (continued): dog sister market rain cat"
+   ],
+   [
+    7,
+    "narrator (continued): guitar train Tom Biscuit"
+   ],
+   [
+    7,
+    "narrator (continued): peanuts sister train guitar"
+   ],
+   [
+    7,
+    "narrator (continued): trip Biscuit Leeds coffee"
+   ],
+   [
+    7,
+    "narrator (continued): night book guitar cat"
+   ],
+   [
+    7,
+    "narrator (continued): sailing weld storm trip"
+   ],
+   [
+    7,
+    "narrator (continued): coffee coffee birthday night"
    ],
    [
     8,
-    "birthday book ship cat"
+    "narrator (continued): birthday book ship cat"
    ]
   ],
   [
@@ -1334,11 +1758,11 @@
    ],
    [
     1,
-    "birthday Biscuit rain market book market garden Tom rain tea weld letter night rain birthday ship Leeds guitar storm Lisbon tea market book birthday trip Biscuit Tom birthday weld harbour garden"
+    "char (continued): birthday Biscuit rain market book market garden Tom rain tea weld letter night rain birthday ship Leeds guitar storm Lisbon tea market book birthday trip Biscuit Tom birthday weld"
    ],
    [
     2,
-    "birthday peanuts tea Bill allergic letter paramedic Bill Tom cat Tom sailing mother cat peanuts rain promise dog peanuts book ship sister weld weld Nadia Biscuit weld"
+    "char (continued): harbour garden birthday peanuts tea Bill allergic letter paramedic Bill Tom cat Tom sailing mother cat peanuts rain promise dog peanuts book ship sister weld weld Nadia Biscuit weld"
    ]
   ],
   [],
@@ -1349,15 +1773,15 @@
    ],
    [
     13,
-    "promise Tom Leeds train Bill market rain sailing Biscuit paramedic birthday promise sailing brother allergic the rain Nadia book Tom night brother tea Lisbon Biscuit garden harbour lantern ship the"
+    "char (continued): promise Tom Leeds train Bill market rain sailing Biscuit paramedic birthday promise sailing brother allergic the rain Nadia book Tom night brother tea Lisbon Biscuit garden harbour"
    ],
    [
     13,
-    "weld mother book Nadia the Leeds the weld coffee tea trip rain Lisbon storm Biscuit garden peanuts dog storm letter allergic Lisbon birthday promise brother allergic market sister Nadia dog weld trip"
+    "char (continued): lantern ship the weld mother book Nadia the Leeds the weld coffee tea trip rain Lisbon storm Biscuit garden peanuts dog storm letter allergic Lisbon birthday promise brother allergic"
    ],
    [
     14,
-    "garden trip rain dog lantern Bill harbour dog coffee garden Leeds brother book book allergic"
+    "char (continued): market sister Nadia dog weld trip garden trip rain dog lantern Bill harbour dog coffee garden Leeds brother book book allergic"
    ]
   ],
   [
@@ -1367,31 +1791,47 @@
    ],
    [
     13,
-    "birthday train lantern Nadia sister promise book"
+    "char (continued): birthday train lantern Nadia"
    ],
    [
     13,
-    "letter night storm dog trip Tom promise garden"
+    "char (continued): sister promise book letter night"
    ],
    [
     13,
-    "sister Leeds lantern storm Leeds cat trip train"
+    "char (continued): storm dog trip Tom promise"
    ],
    [
     13,
-    "paramedic Lisbon sailing birthday Leeds peanuts"
+    "char (continued): garden sister Leeds lantern"
    ],
    [
     13,
-    "tea promise Lisbon Nadia book Leeds mother Biscuit"
+    "char (continued): storm Leeds cat trip train"
    ],
    [
     13,
-    "garden peanuts Lisbon storm Nadia weld Lisbon dog"
+    "char (continued): paramedic Lisbon sailing"
+   ],
+   [
+    13,
+    "char (continued): birthday Leeds peanuts tea"
+   ],
+   [
+    13,
+    "char (continued): promise Lisbon Nadia book Leeds"
+   ],
+   [
+    13,
+    "char (continued): mother Biscuit garden peanuts"
+   ],
+   [
+    13,
+    "char (continued): Lisbon storm Nadia weld Lisbon"
    ],
    [
     14,
-    "ship"
+    "char (continued): dog ship"
    ],
    [
     14,
@@ -1399,47 +1839,75 @@
    ],
    [
     14,
-    "rain cat rain ship trip market peanuts harbour"
+    "user (continued): rain cat rain ship trip market"
    ],
    [
     14,
-    "Lisbon guitar market dog Biscuit sailing harbour"
+    "user (continued): peanuts harbour Lisbon guitar"
    ],
    [
     14,
-    "letter birthday paramedic Leeds Leeds storm"
+    "user (continued): market dog Biscuit sailing"
    ],
    [
     14,
-    "paramedic train guitar lantern weld cat tea ship"
+    "user (continued): harbour letter birthday"
    ],
    [
     14,
-    "garden paramedic Leeds sister letter book sister"
+    "user (continued): paramedic Leeds Leeds storm"
    ],
    [
     14,
-    "rain garden peanuts harbour coffee weld sister"
+    "user (continued): paramedic train guitar lantern"
    ],
    [
     14,
-    "letter promise Biscuit harbour storm market sister"
+    "user (continued): weld cat tea ship garden"
    ],
    [
     14,
-    "Bill trip harbour paramedic dog tea market train"
+    "user (continued): paramedic Leeds sister letter"
    ],
    [
     14,
-    "night Bill weld paramedic promise Tom brother"
+    "user (continued): book sister rain garden peanuts"
    ],
    [
     14,
-    "paramedic weld Nadia market coffee Tom book"
+    "user (continued): harbour coffee weld sister"
+   ],
+   [
+    14,
+    "user (continued): letter promise Biscuit harbour"
+   ],
+   [
+    14,
+    "user (continued): storm market sister Bill trip"
+   ],
+   [
+    14,
+    "user (continued): harbour paramedic dog tea market"
+   ],
+   [
+    14,
+    "user (continued): train night Bill weld paramedic"
+   ],
+   [
+    14,
+    "user (continued): promise Tom brother paramedic"
+   ],
+   [
+    14,
+    "user (continued): weld Nadia market coffee Tom"
+   ],
+   [
+    14,
+    "user (continued): book allergic harbour peanuts"
    ],
    [
     15,
-    "allergic harbour peanuts weld weld"
+    "user (continued): weld weld"
    ],
    [
     15,
@@ -1447,19 +1915,31 @@
    ],
    [
     15,
-    "garden harbour coffee mother sailing trip sailing"
+    "user (continued): garden harbour coffee mother"
    ],
    [
     15,
-    "Biscuit night ship Nadia Tom harbour trip trip tea"
+    "user (continued): sailing trip sailing Biscuit"
    ],
    [
     15,
-    "harbour dog trip promise rain rain Biscuit brother"
+    "user (continued): night ship Nadia Tom harbour"
+   ],
+   [
+    15,
+    "user (continued): trip trip tea harbour dog trip"
+   ],
+   [
+    15,
+    "user (continued): promise rain rain Biscuit"
+   ],
+   [
+    15,
+    "user (continued): brother paramedic train ship"
    ],
    [
     16,
-    "paramedic train ship Lisbon peanuts harbour"
+    "user (continued): Lisbon peanuts harbour"
    ]
   ],
   [
@@ -1469,35 +1949,47 @@
    ],
    [
     7,
-    "allergic night night lantern market storm trip"
+    "char (continued): allergic night night lantern"
    ],
    [
     7,
-    "birthday guitar book storm peanuts tea lantern"
+    "char (continued): market storm trip birthday"
    ],
    [
     7,
-    "rain cat birthday market dog brother weld sister"
+    "char (continued): guitar book storm peanuts tea"
    ],
    [
     7,
-    "harbour tea Tom Biscuit Biscuit sailing mother"
+    "char (continued): lantern rain cat birthday market"
    ],
    [
     7,
-    "trip Bill letter cat ship coffee mother market"
+    "char (continued): dog brother weld sister harbour"
    ],
    [
     7,
-    "sister Leeds dog storm harbour market birthday Tom"
+    "char (continued): tea Tom Biscuit Biscuit sailing"
    ],
    [
     7,
-    "harbour garden cat tea Tom Tom peanuts rain"
+    "char (continued): mother trip Bill letter cat ship"
+   ],
+   [
+    7,
+    "char (continued): coffee mother market sister"
+   ],
+   [
+    7,
+    "char (continued): Leeds dog storm harbour market"
+   ],
+   [
+    7,
+    "char (continued): birthday Tom harbour garden cat"
    ],
    [
     8,
-    "promise"
+    "char (continued): tea Tom Tom peanuts rain promise"
    ],
    [
     9,
@@ -1505,43 +1997,71 @@
    ],
    [
     9,
-    "coffee lantern sailing brother mother peanuts"
+    "user (continued): coffee lantern sailing brother"
    ],
    [
     9,
-    "market birthday Tom sailing brother Biscuit Lisbon"
+    "user (continued): mother peanuts market birthday"
    ],
    [
     9,
-    "night birthday lantern Biscuit Tom tea Tom market"
+    "user (continued): Tom sailing brother Biscuit"
    ],
    [
     9,
-    "peanuts allergic mother Nadia Leeds harbour dog"
+    "user (continued): Lisbon night birthday lantern"
    ],
    [
     9,
-    "cat tea Biscuit allergic paramedic Nadia sister"
+    "user (continued): Biscuit Tom tea Tom market"
    ],
    [
     9,
-    "mother cat train birthday Bill the Bill ship the"
+    "user (continued): peanuts allergic mother Nadia"
    ],
    [
     9,
-    "Tom trip lantern book guitar sister Lisbon Lisbon"
+    "user (continued): Leeds harbour dog cat tea"
    ],
    [
     9,
-    "allergic Nadia garden coffee Leeds coffee ship"
+    "user (continued): Biscuit allergic paramedic Nadia"
    ],
    [
     9,
-    "sailing mother Tom guitar Biscuit allergic storm"
+    "user (continued): sister mother cat train birthday"
+   ],
+   [
+    9,
+    "user (continued): Bill the Bill ship the Tom trip"
+   ],
+   [
+    9,
+    "user (continued): lantern book guitar sister"
+   ],
+   [
+    9,
+    "user (continued): Lisbon Lisbon allergic Nadia"
+   ],
+   [
+    9,
+    "user (continued): garden coffee Leeds coffee ship"
+   ],
+   [
+    9,
+    "user (continued): sailing mother Tom guitar"
+   ],
+   [
+    9,
+    "user (continued): Biscuit allergic storm Leeds"
+   ],
+   [
+    9,
+    "user (continued): sister lantern promise letter"
    ],
    [
     10,
-    "Leeds sister lantern promise letter Leeds"
+    "user (continued): Leeds"
    ],
    [
     12,
@@ -1549,67 +2069,123 @@
    ],
    [
     12,
-    "night guitar rain peanuts Bill Lisbon peanuts"
+    "narrator (continued): night guitar rain peanuts"
    ],
    [
     12,
-    "train guitar trip harbour sister ship guitar train"
+    "narrator (continued): Bill Lisbon peanuts train"
    ],
    [
     12,
-    "market train weld night garden sister lantern"
+    "narrator (continued): guitar trip harbour sister"
    ],
    [
     12,
-    "lantern mother birthday lantern letter promise"
+    "narrator (continued): ship guitar train market"
    ],
    [
     12,
-    "peanuts birthday harbour peanuts market guitar tea"
+    "narrator (continued): train weld night garden"
    ],
    [
     12,
-    "letter allergic dog garden Lisbon letter birthday"
+    "narrator (continued): sister lantern lantern"
    ],
    [
     12,
-    "garden promise Biscuit rain storm storm storm"
+    "narrator (continued): mother birthday lantern"
    ],
    [
     12,
-    "market birthday Biscuit the ship rain coffee"
+    "narrator (continued): letter promise peanuts"
    ],
    [
     12,
-    "harbour letter lantern allergic cat the coffee"
+    "narrator (continued): birthday harbour peanuts"
    ],
    [
     12,
-    "sailing train Leeds harbour Nadia garden Nadia"
+    "narrator (continued): market guitar tea letter"
    ],
    [
     12,
-    "Leeds promise book birthday promise lantern night"
+    "narrator (continued): allergic dog garden Lisbon"
    ],
    [
     12,
-    "cat sister harbour trip Lisbon trip Bill birthday"
+    "narrator (continued): letter birthday garden"
    ],
    [
     12,
-    "Bill Biscuit Tom mother birthday guitar Lisbon"
+    "narrator (continued): promise Biscuit rain storm"
    ],
    [
     12,
-    "train allergic garden market brother mother rain"
+    "narrator (continued): storm storm market birthday"
    ],
    [
     12,
-    "promise coffee guitar allergic dog Leeds trip"
+    "narrator (continued): Biscuit the ship rain coffee"
+   ],
+   [
+    12,
+    "narrator (continued): harbour letter lantern"
+   ],
+   [
+    12,
+    "narrator (continued): allergic cat the coffee"
+   ],
+   [
+    12,
+    "narrator (continued): sailing train Leeds harbour"
+   ],
+   [
+    12,
+    "narrator (continued): Nadia garden Nadia Leeds"
+   ],
+   [
+    12,
+    "narrator (continued): promise book birthday"
+   ],
+   [
+    12,
+    "narrator (continued): promise lantern night cat"
+   ],
+   [
+    12,
+    "narrator (continued): sister harbour trip Lisbon"
+   ],
+   [
+    12,
+    "narrator (continued): trip Bill birthday Bill"
+   ],
+   [
+    12,
+    "narrator (continued): Biscuit Tom mother birthday"
+   ],
+   [
+    12,
+    "narrator (continued): guitar Lisbon train allergic"
+   ],
+   [
+    12,
+    "narrator (continued): garden market brother mother"
+   ],
+   [
+    12,
+    "narrator (continued): rain promise coffee guitar"
+   ],
+   [
+    12,
+    "narrator (continued): allergic dog Leeds trip"
+   ],
+   [
+    12,
+    "narrator (continued): peanuts Bill Nadia peanuts"
    ],
    [
     13,
-    "peanuts Bill Nadia peanuts sister Tom Leeds"
+    "narrator (continued): sister Tom Leeds"
    ],
    [
     13,
@@ -1617,43 +2193,63 @@
    ],
    [
     13,
-    "sister peanuts storm paramedic ship book letter"
+    "user (continued): sister peanuts storm paramedic"
    ],
    [
     13,
-    "sailing coffee promise birthday allergic market"
+    "user (continued): ship book letter sailing coffee"
    ],
    [
     13,
-    "allergic cat market market peanuts Bill weld"
+    "user (continued): promise birthday allergic market"
    ],
    [
     13,
-    "birthday Lisbon tea Nadia allergic sister trip"
+    "user (continued): allergic cat market market"
    ],
    [
     13,
-    "weld guitar night ship Lisbon the cat sailing"
+    "user (continued): peanuts Bill weld birthday"
    ],
    [
     13,
-    "Nadia allergic night garden harbour rain storm"
+    "user (continued): Lisbon tea Nadia allergic sister"
    ],
    [
     13,
-    "Nadia dog Bill guitar peanuts sister letter letter"
+    "user (continued): trip weld guitar night ship"
    ],
    [
     13,
-    "trip night birthday ship harbour Bill promise"
+    "user (continued): Lisbon the cat sailing Nadia"
    ],
    [
     13,
-    "Biscuit peanuts ship Leeds dog paramedic dog the"
+    "user (continued): allergic night garden harbour"
+   ],
+   [
+    13,
+    "user (continued): rain storm Nadia dog Bill guitar"
+   ],
+   [
+    13,
+    "user (continued): peanuts sister letter letter"
+   ],
+   [
+    13,
+    "user (continued): trip night birthday ship harbour"
+   ],
+   [
+    13,
+    "user (continued): Bill promise Biscuit peanuts"
+   ],
+   [
+    13,
+    "user (continued): ship Leeds dog paramedic dog the"
    ],
    [
     14,
-    "train"
+    "user (continued): train"
    ],
    [
     14,
@@ -1661,59 +2257,91 @@
    ],
    [
     14,
-    "allergic birthday dog lantern harbour birthday"
+    "user (continued): allergic birthday dog lantern"
    ],
    [
     14,
-    "promise Nadia promise train Biscuit the lantern"
+    "user (continued): harbour birthday promise Nadia"
    ],
    [
     14,
-    "tea Lisbon weld allergic the ship dog peanuts"
+    "user (continued): promise train Biscuit the"
    ],
    [
     14,
-    "harbour promise ship brother birthday coffee ship"
+    "user (continued): lantern tea Lisbon weld allergic"
    ],
    [
     14,
-    "the promise ship peanuts rain train Nadia Nadia"
+    "user (continued): the ship dog peanuts harbour"
    ],
    [
     14,
-    "coffee letter guitar guitar mother peanuts the"
+    "user (continued): promise ship brother birthday"
    ],
    [
     14,
-    "birthday garden tea paramedic Bill sister book dog"
+    "user (continued): coffee ship the promise ship"
    ],
    [
     14,
-    "coffee train mother promise train Biscuit night"
+    "user (continued): peanuts rain train Nadia Nadia"
    ],
    [
     14,
-    "lantern night Bill rain tea tea peanuts the rain"
+    "user (continued): coffee letter guitar guitar"
    ],
    [
     14,
-    "night sister sister garden birthday lantern market"
+    "user (continued): mother peanuts the birthday"
    ],
    [
     14,
-    "lantern tea garden dog brother paramedic tea cat"
+    "user (continued): garden tea paramedic Bill sister"
    ],
    [
     14,
-    "Leeds Biscuit tea coffee the ship book peanuts"
+    "user (continued): book dog coffee train mother"
    ],
    [
     14,
-    "mother birthday sailing sailing Leeds storm storm"
+    "user (continued): promise train Biscuit night"
+   ],
+   [
+    14,
+    "user (continued): lantern night Bill rain tea tea"
+   ],
+   [
+    14,
+    "user (continued): peanuts the rain night sister"
+   ],
+   [
+    14,
+    "user (continued): sister garden birthday lantern"
+   ],
+   [
+    14,
+    "user (continued): market lantern tea garden dog"
+   ],
+   [
+    14,
+    "user (continued): brother paramedic tea cat Leeds"
+   ],
+   [
+    14,
+    "user (continued): Biscuit tea coffee the ship book"
+   ],
+   [
+    14,
+    "user (continued): peanuts mother birthday sailing"
+   ],
+   [
+    14,
+    "user (continued): sailing Leeds storm storm guitar"
    ],
    [
     15,
-    "guitar sailing promise sailing birthday"
+    "user (continued): sailing promise sailing birthday"
    ],
    [
     16,
@@ -1721,15 +2349,23 @@
    ],
    [
     16,
-    "lantern coffee tea Tom harbour mother peanuts"
+    "narrator (continued): lantern coffee tea Tom"
    ],
    [
     16,
-    "allergic paramedic harbour Lisbon Biscuit the"
+    "narrator (continued): harbour mother peanuts"
+   ],
+   [
+    16,
+    "narrator (continued): allergic paramedic harbour"
+   ],
+   [
+    16,
+    "narrator (continued): Lisbon Biscuit the sailing"
    ],
    [
     17,
-    "sailing market dog tea sister"
+    "narrator (continued): market dog tea sister"
    ]
   ],
   [
@@ -1757,11 +2393,11 @@
    ],
    [
     9,
-    "peanuts lantern mother weld letter storm weld letter night allergic ship paramedic mother paramedic sailing Biscuit Biscuit letter coffee book market rain Lisbon Nadia weld coffee book sailing dog"
+    "user (continued): peanuts lantern mother weld letter storm weld letter night allergic ship paramedic mother paramedic sailing Biscuit Biscuit letter coffee book market rain Lisbon Nadia weld coffee"
    ],
    [
     10,
-    "lantern train garden peanuts book allergic sister allergic trip Tom mother train Nadia market market Biscuit Leeds paramedic letter book"
+    "user (continued): book sailing dog lantern train garden peanuts book allergic sister allergic trip Tom mother train Nadia market market Biscuit Leeds paramedic letter book"
    ],
    [
     11,
@@ -1769,7 +2405,7 @@
    ],
    [
     12,
-    "birthday Nadia rain birthday market paramedic letter Nadia Bill trip Nadia rain Bill Nadia Biscuit"
+    "char (continued): birthday Nadia rain birthday market paramedic letter Nadia Bill trip Nadia rain Bill Nadia Biscuit"
    ]
   ],
   [
@@ -1779,51 +2415,79 @@
    ],
    [
     9,
-    "train promise train Biscuit garden guitar book tea"
+    "char (continued): train promise train Biscuit"
    ],
    [
     9,
-    "Leeds rain lantern tea Biscuit weld promise"
+    "char (continued): garden guitar book tea Leeds"
    ],
    [
     9,
-    "harbour book market birthday Lisbon brother Lisbon"
+    "char (continued): rain lantern tea Biscuit weld"
    ],
    [
     9,
-    "weld market harbour promise guitar rain tea guitar"
+    "char (continued): promise harbour book market"
    ],
    [
     9,
-    "letter brother Leeds ship the cat lantern harbour"
+    "char (continued): birthday Lisbon brother Lisbon"
    ],
    [
     9,
-    "Leeds train letter cat tea allergic ship promise"
+    "char (continued): weld market harbour promise"
    ],
    [
     9,
-    "paramedic guitar lantern tea trip tea birthday"
+    "char (continued): guitar rain tea guitar letter"
    ],
    [
     9,
-    "birthday Leeds sailing weld book train cat tea Tom"
+    "char (continued): brother Leeds ship the cat"
    ],
    [
     9,
-    "allergic mother brother Lisbon ship night guitar"
+    "char (continued): lantern harbour Leeds train"
    ],
    [
     9,
-    "Nadia trip guitar Lisbon Bill train garden Leeds"
+    "char (continued): letter cat tea allergic ship"
    ],
    [
     9,
-    "letter promise birthday ship ship guitar trip the"
+    "char (continued): promise paramedic guitar lantern"
+   ],
+   [
+    9,
+    "char (continued): tea trip tea birthday birthday"
+   ],
+   [
+    9,
+    "char (continued): Leeds sailing weld book train"
+   ],
+   [
+    9,
+    "char (continued): cat tea Tom allergic mother"
+   ],
+   [
+    9,
+    "char (continued): brother Lisbon ship night guitar"
+   ],
+   [
+    9,
+    "char (continued): Nadia trip guitar Lisbon Bill"
+   ],
+   [
+    9,
+    "char (continued): train garden Leeds letter"
+   ],
+   [
+    9,
+    "char (continued): promise birthday ship ship"
    ],
    [
     10,
-    "rain"
+    "char (continued): guitar trip the rain"
    ],
    [
     10,
@@ -1831,19 +2495,31 @@
    ],
    [
     10,
-    "sister Leeds book garden Bill Tom book sailing"
+    "narrator (continued): sister Leeds book garden"
    ],
    [
     10,
-    "allergic trip Tom sailing coffee peanuts paramedic"
+    "narrator (continued): Bill Tom book sailing"
    ],
    [
     10,
-    "sailing Bill weld guitar brother rain birthday cat"
+    "narrator (continued): allergic trip Tom sailing"
+   ],
+   [
+    10,
+    "narrator (continued): coffee peanuts paramedic"
+   ],
+   [
+    10,
+    "narrator (continued): sailing Bill weld guitar"
+   ],
+   [
+    10,
+    "narrator (continued): brother rain birthday cat"
    ],
    [
     11,
-    "Bill storm dog the allergic"
+    "narrator (continued): Bill storm dog the allergic"
    ],
    [
     12,
@@ -1851,43 +2527,71 @@
    ],
    [
     12,
-    "guitar tea cat book guitar promise cat train"
+    "char (continued): guitar tea cat book guitar"
    ],
    [
     12,
-    "Lisbon storm storm ship allergic cat Biscuit Nadia"
+    "char (continued): promise cat train Lisbon storm"
    ],
    [
     12,
-    "harbour guitar trip train Bill the garden Lisbon"
+    "char (continued): storm ship allergic cat Biscuit"
    ],
    [
     12,
-    "allergic promise letter cat mother letter letter"
+    "char (continued): Nadia harbour guitar trip train"
    ],
    [
     12,
-    "paramedic sailing allergic dog coffee ship promise"
+    "char (continued): Bill the garden Lisbon allergic"
    ],
    [
     12,
-    "storm garden weld Leeds lantern sister market ship"
+    "char (continued): promise letter cat mother letter"
    ],
    [
     12,
-    "Leeds allergic allergic rain Leeds Lisbon brother"
+    "char (continued): letter paramedic sailing"
    ],
    [
     12,
-    "book coffee coffee birthday night trip paramedic"
+    "char (continued): allergic dog coffee ship promise"
    ],
    [
     12,
-    "sailing Lisbon paramedic dog tea letter paramedic"
+    "char (continued): storm garden weld Leeds lantern"
+   ],
+   [
+    12,
+    "char (continued): sister market ship Leeds"
+   ],
+   [
+    12,
+    "char (continued): allergic allergic rain Leeds"
+   ],
+   [
+    12,
+    "char (continued): Lisbon brother book coffee"
+   ],
+   [
+    12,
+    "char (continued): coffee birthday night trip"
+   ],
+   [
+    12,
+    "char (continued): paramedic sailing Lisbon"
+   ],
+   [
+    12,
+    "char (continued): paramedic dog tea letter"
+   ],
+   [
+    12,
+    "char (continued): paramedic allergic Tom allergic"
    ],
    [
     13,
-    "allergic Tom allergic dog book letter"
+    "char (continued): dog book letter"
    ],
    [
     14,
@@ -1899,39 +2603,59 @@
    ],
    [
     14,
-    "tea harbour peanuts trip sister allergic coffee"
+    "user (continued): tea harbour peanuts trip sister"
    ],
    [
     14,
-    "letter Leeds garden Biscuit book market mother"
+    "user (continued): allergic coffee letter Leeds"
    ],
    [
     14,
-    "ship Bill train rain peanuts Bill Nadia the"
+    "user (continued): garden Biscuit book market"
    ],
    [
     14,
-    "Biscuit garden Bill birthday mother coffee the tea"
+    "user (continued): mother ship Bill train rain"
    ],
    [
     14,
-    "Lisbon trip Leeds Lisbon Nadia sailing trip cat"
+    "user (continued): peanuts Bill Nadia the Biscuit"
    ],
    [
     14,
-    "weld harbour night peanuts sailing the sailing cat"
+    "user (continued): garden Bill birthday mother"
    ],
    [
     14,
-    "coffee market lantern sister trip Lisbon market"
+    "user (continued): coffee the tea Lisbon trip Leeds"
    ],
    [
     14,
-    "lantern trip garden book coffee allergic Tom"
+    "user (continued): Lisbon Nadia sailing trip cat"
+   ],
+   [
+    14,
+    "user (continued): weld harbour night peanuts"
+   ],
+   [
+    14,
+    "user (continued): sailing the sailing cat coffee"
+   ],
+   [
+    14,
+    "user (continued): market lantern sister trip"
+   ],
+   [
+    14,
+    "user (continued): Lisbon market lantern trip"
+   ],
+   [
+    14,
+    "user (continued): garden book coffee allergic Tom"
    ],
    [
     15,
-    "letter trip Nadia brother Leeds"
+    "user (continued): letter trip Nadia brother Leeds"
    ],
    [
     16,
@@ -1943,15 +2667,19 @@
    ],
    [
     16,
-    "harbour book night ship dog rain promise market"
+    "narrator (continued): harbour book night ship dog"
    ],
    [
     16,
-    "storm paramedic Nadia sailing Biscuit Lisbon"
+    "narrator (continued): rain promise market storm"
+   ],
+   [
+    16,
+    "narrator (continued): paramedic Nadia sailing"
    ],
    [
     17,
-    "Lisbon"
+    "narrator (continued): Biscuit Lisbon Lisbon"
    ],
    [
     17,
@@ -1959,7 +2687,7 @@
    ],
    [
     18,
-    "promise Tom sailing"
+    "user (continued): promise Tom sailing"
    ],
    [
     18,
@@ -1967,55 +2695,87 @@
    ],
    [
     18,
-    "guitar coffee Bill dog the market promise tea Tom"
+    "user (continued): guitar coffee Bill dog the"
    ],
    [
     18,
-    "sailing dog paramedic sister coffee trip mother"
+    "user (continued): market promise tea Tom sailing"
    ],
    [
     18,
-    "tea Leeds train Biscuit coffee cat storm storm tea"
+    "user (continued): dog paramedic sister coffee trip"
    ],
    [
     18,
-    "cat trip cat Leeds paramedic letter night Bill the"
+    "user (continued): mother tea Leeds train Biscuit"
    ],
    [
     18,
-    "mother Lisbon mother weld promise peanuts rain Tom"
+    "user (continued): coffee cat storm storm tea cat"
    ],
    [
     18,
-    "weld storm Leeds market night Leeds Biscuit market"
+    "user (continued): trip cat Leeds paramedic letter"
    ],
    [
     18,
-    "ship dog sister book train brother dog train"
+    "user (continued): night Bill the mother Lisbon"
    ],
    [
     18,
-    "brother sailing lantern train rain coffee brother"
+    "user (continued): mother weld promise peanuts rain"
    ],
    [
     18,
-    "garden Tom storm Lisbon paramedic lantern Biscuit"
+    "user (continued): Tom weld storm Leeds market"
    ],
    [
     18,
-    "the Nadia cat sister allergic paramedic promise"
+    "user (continued): night Leeds Biscuit market ship"
    ],
    [
     18,
-    "paramedic trip sister Tom Tom Tom Leeds weld"
+    "user (continued): dog sister book train brother"
    ],
    [
     18,
-    "Biscuit paramedic dog rain trip harbour paramedic"
+    "user (continued): dog train brother sailing"
+   ],
+   [
+    18,
+    "user (continued): lantern train rain coffee"
+   ],
+   [
+    18,
+    "user (continued): brother garden Tom storm Lisbon"
+   ],
+   [
+    18,
+    "user (continued): paramedic lantern Biscuit the"
+   ],
+   [
+    18,
+    "user (continued): Nadia cat sister allergic"
+   ],
+   [
+    18,
+    "user (continued): paramedic promise paramedic trip"
+   ],
+   [
+    18,
+    "user (continued): sister Tom Tom Tom Leeds weld"
+   ],
+   [
+    18,
+    "user (continued): Biscuit paramedic dog rain trip"
+   ],
+   [
+    18,
+    "user (continued): harbour paramedic Biscuit ship"
    ],
    [
     19,
-    "Biscuit ship harbour tea"
+    "user (continued): harbour tea"
    ],
    [
     19,
@@ -2023,51 +2783,79 @@
    ],
    [
     19,
-    "market coffee trip train Lisbon Nadia train storm"
+    "char (continued): market coffee trip train Lisbon"
    ],
    [
     19,
-    "lantern Lisbon promise mother brother tea allergic"
+    "char (continued): Nadia train storm lantern Lisbon"
    ],
    [
     19,
-    "peanuts Tom sailing Nadia garden storm lantern"
+    "char (continued): promise mother brother tea"
    ],
    [
     19,
-    "sister Biscuit market garden sailing mother storm"
+    "char (continued): allergic peanuts Tom sailing"
    ],
    [
     19,
-    "mother letter storm mother garden brother night"
+    "char (continued): Nadia garden storm lantern"
    ],
    [
     19,
-    "letter lantern weld garden the night allergic"
+    "char (continued): sister Biscuit market garden"
    ],
    [
     19,
-    "storm birthday coffee dog promise Bill book weld"
+    "char (continued): sailing mother storm mother"
    ],
    [
     19,
-    "the garden Leeds dog Tom rain the sister night"
+    "char (continued): letter storm mother garden"
    ],
    [
     19,
-    "Bill paramedic birthday Bill Tom mother harbour"
+    "char (continued): brother night letter lantern"
    ],
    [
     19,
-    "Nadia allergic allergic Bill promise market"
+    "char (continued): weld garden the night allergic"
    ],
    [
     19,
-    "birthday the sister guitar coffee mother Leeds"
+    "char (continued): storm birthday coffee dog"
+   ],
+   [
+    19,
+    "char (continued): promise Bill book weld the"
+   ],
+   [
+    19,
+    "char (continued): garden Leeds dog Tom rain the"
+   ],
+   [
+    19,
+    "char (continued): sister night Bill paramedic"
+   ],
+   [
+    19,
+    "char (continued): birthday Bill Tom mother harbour"
+   ],
+   [
+    19,
+    "char (continued): Nadia allergic allergic Bill"
+   ],
+   [
+    19,
+    "char (continued): promise market birthday the"
+   ],
+   [
+    19,
+    "char (continued): sister guitar coffee mother"
    ],
    [
     20,
-    "peanuts trip book night"
+    "char (continued): Leeds peanuts trip book night"
    ],
    [
     21,
@@ -2075,7 +2863,7 @@
    ],
    [
     22,
-    "promise"
+    "narrator (continued): promise"
    ],
    [
     24,
@@ -2083,39 +2871,67 @@
    ],
    [
     24,
-    "Lisbon Nadia coffee letter Tom letter coffee"
+    "narrator (continued): Lisbon Nadia coffee letter"
    ],
    [
     24,
-    "allergic the Bill paramedic allergic lantern"
+    "narrator (continued): Tom letter coffee allergic"
    ],
    [
     24,
-    "mother tea sailing coffee letter promise market"
+    "narrator (continued): the Bill paramedic allergic"
    ],
    [
     24,
-    "ship rain tea cat sailing book weld the guitar"
+    "narrator (continued): lantern mother tea sailing"
    ],
    [
     24,
-    "storm birthday Lisbon market tea garden cat book"
+    "narrator (continued): coffee letter promise market"
    ],
    [
     24,
-    "train Tom harbour tea cat sailing mother cat"
+    "narrator (continued): ship rain tea cat sailing"
    ],
    [
     24,
-    "paramedic peanuts the lantern the letter Bill"
+    "narrator (continued): book weld the guitar storm"
    ],
    [
     24,
-    "sailing book market Leeds garden ship brother"
+    "narrator (continued): birthday Lisbon market tea"
+   ],
+   [
+    24,
+    "narrator (continued): garden cat book train Tom"
+   ],
+   [
+    24,
+    "narrator (continued): harbour tea cat sailing"
+   ],
+   [
+    24,
+    "narrator (continued): mother cat paramedic peanuts"
+   ],
+   [
+    24,
+    "narrator (continued): the lantern the letter Bill"
+   ],
+   [
+    24,
+    "narrator (continued): sailing book market Leeds"
+   ],
+   [
+    24,
+    "narrator (continued): garden ship brother night"
+   ],
+   [
+    24,
+    "narrator (continued): paramedic coffee sister trip"
    ],
    [
     25,
-    "night paramedic coffee sister trip Bill"
+    "narrator (continued): Bill"
    ],
    [
     25,
@@ -2123,15 +2939,23 @@
    ],
    [
     25,
-    "market weld mother allergic peanuts train brother"
+    "user (continued): market weld mother allergic"
    ],
    [
     25,
-    "lantern brother night market rain brother night"
+    "user (continued): peanuts train brother lantern"
+   ],
+   [
+    25,
+    "user (continued): brother night market rain"
+   ],
+   [
+    25,
+    "user (continued): brother night market sailing"
    ],
    [
     26,
-    "market sailing night Bill"
+    "user (continued): night Bill"
    ],
    [
     26,
@@ -2139,35 +2963,55 @@
    ],
    [
     26,
-    "Biscuit dog storm rain sailing Nadia coffee coffee"
+    "user (continued): Biscuit dog storm rain sailing"
    ],
    [
     26,
-    "harbour night tea promise peanuts brother train"
+    "user (continued): Nadia coffee coffee harbour"
    ],
    [
     26,
-    "market ship harbour garden paramedic paramedic"
+    "user (continued): night tea promise peanuts"
    ],
    [
     26,
-    "garden book sailing trip Bill night rain promise"
+    "user (continued): brother train market ship"
    ],
    [
     26,
-    "book tea weld trip the market peanuts market"
+    "user (continued): harbour garden paramedic"
    ],
    [
     26,
-    "harbour Lisbon lantern paramedic rain Bill market"
+    "user (continued): paramedic garden book sailing"
    ],
    [
     26,
-    "birthday book letter cat Tom brother birthday"
+    "user (continued): trip Bill night rain promise"
+   ],
+   [
+    26,
+    "user (continued): book tea weld trip the market"
+   ],
+   [
+    26,
+    "user (continued): peanuts market harbour Lisbon"
+   ],
+   [
+    26,
+    "user (continued): lantern paramedic rain Bill"
+   ],
+   [
+    26,
+    "user (continued): market birthday book letter cat"
+   ],
+   [
+    26,
+    "user (continued): Tom brother birthday market"
    ],
    [
     27,
-    "market harbour harbour brother rain"
+    "user (continued): harbour harbour brother rain"
    ],
    [
     27,
@@ -2175,23 +3019,39 @@
    ],
    [
     27,
-    "dog lantern cat allergic tea market dog Tom weld"
+    "narrator (continued): dog lantern cat allergic tea"
    ],
    [
     27,
-    "ship dog guitar Lisbon brother promise Leeds"
+    "narrator (continued): market dog Tom weld ship dog"
+   ],
+   [
+    27,
+    "narrator (continued): guitar Lisbon brother"
+   ],
+   [
+    27,
+    "narrator (continued): promise Leeds guitar cat dog"
+   ],
+   [
+    27,
+    "narrator (continued): allergic the paramedic"
    ],
    [
     28,
-    "guitar cat dog allergic the paramedic market"
+    "narrator (continued): market"
    ],
    [
     30,
     "user: brother tea night rain mother Bill Nadia"
    ],
    [
+    30,
+    "user (continued): coffee guitar harbour Tom letter"
+   ],
+   [
     31,
-    "coffee guitar harbour Tom letter promise"
+    "user (continued): promise"
    ],
    [
     31,
@@ -2199,27 +3059,39 @@
    ],
    [
     31,
-    "trip paramedic letter coffee guitar sister ship"
+    "char (continued): trip paramedic letter coffee"
    ],
    [
     31,
-    "mother guitar tea cat ship sister allergic book"
+    "char (continued): guitar sister ship mother guitar"
    ],
    [
     31,
-    "sister Tom Bill dog Lisbon allergic allergic"
+    "char (continued): tea cat ship sister allergic"
    ],
    [
     31,
-    "garden Tom Lisbon birthday harbour night tea"
+    "char (continued): book sister Tom Bill dog Lisbon"
    ],
    [
     31,
-    "sailing lantern harbour dog market Tom sister"
+    "char (continued): allergic allergic garden Tom"
+   ],
+   [
+    31,
+    "char (continued): Lisbon birthday harbour night"
+   ],
+   [
+    31,
+    "char (continued): tea sailing lantern harbour dog"
+   ],
+   [
+    31,
+    "char (continued): market Tom sister coffee ship"
    ],
    [
     32,
-    "coffee ship promise guitar ship Lisbon Nadia"
+    "char (continued): promise guitar ship Lisbon Nadia"
    ],
    [
     32,
@@ -2227,39 +3099,63 @@
    ],
    [
     32,
-    "ship weld rain sister garden Tom trip sailing ship"
+    "char (continued): ship weld rain sister garden Tom"
    ],
    [
     32,
-    "trip trip garden birthday brother market paramedic"
+    "char (continued): trip sailing ship trip trip"
    ],
    [
     32,
-    "promise sailing rain paramedic allergic market"
+    "char (continued): garden birthday brother market"
    ],
    [
     32,
-    "night rain tea Lisbon market storm market letter"
+    "char (continued): paramedic promise sailing rain"
    ],
    [
     32,
-    "trip mother peanuts garden birthday trip Bill"
+    "char (continued): paramedic allergic market night"
    ],
    [
     32,
-    "market dog Biscuit Leeds garden tea coffee trip"
+    "char (continued): rain tea Lisbon market storm"
    ],
    [
     32,
-    "weld paramedic sailing rain allergic train lantern"
+    "char (continued): market letter trip mother"
    ],
    [
     32,
-    "mother garden Tom train peanuts allergic Nadia dog"
+    "char (continued): peanuts garden birthday trip"
+   ],
+   [
+    32,
+    "char (continued): Bill market dog Biscuit Leeds"
+   ],
+   [
+    32,
+    "char (continued): garden tea coffee trip weld"
+   ],
+   [
+    32,
+    "char (continued): paramedic sailing rain allergic"
+   ],
+   [
+    32,
+    "char (continued): train lantern mother garden Tom"
+   ],
+   [
+    32,
+    "char (continued): train peanuts allergic Nadia dog"
+   ],
+   [
+    32,
+    "char (continued): coffee promise rain birthday"
    ],
    [
     33,
-    "coffee promise rain birthday book dog allergic"
+    "char (continued): book dog allergic"
    ],
    [
     33,
@@ -2267,55 +3163,83 @@
    ],
    [
     33,
-    "book Biscuit Nadia trip sailing book allergic"
+    "char (continued): book Biscuit Nadia trip sailing"
    ],
    [
     33,
-    "sailing peanuts peanuts ship Lisbon Lisbon coffee"
+    "char (continued): book allergic sailing peanuts"
    ],
    [
     33,
-    "night brother Tom weld storm Biscuit Lisbon market"
+    "char (continued): peanuts ship Lisbon Lisbon"
    ],
    [
     33,
-    "storm lantern Lisbon the market birthday Lisbon"
+    "char (continued): coffee night brother Tom weld"
    ],
    [
     33,
-    "sailing peanuts Biscuit Lisbon coffee sailing"
+    "char (continued): storm Biscuit Lisbon market"
    ],
    [
     33,
-    "coffee Lisbon birthday brother Leeds Biscuit"
+    "char (continued): storm lantern Lisbon the market"
    ],
    [
     33,
-    "Biscuit weld birthday garden trip Bill Bill letter"
+    "char (continued): birthday Lisbon sailing peanuts"
    ],
    [
     33,
-    "Nadia guitar Biscuit trip sailing storm Leeds"
+    "char (continued): Biscuit Lisbon coffee sailing"
    ],
    [
     33,
-    "birthday the Bill cat book birthday sailing"
+    "char (continued): coffee Lisbon birthday brother"
    ],
    [
     33,
-    "peanuts letter tea mother coffee tea train guitar"
+    "char (continued): Leeds Biscuit Biscuit weld"
    ],
    [
     33,
-    "book weld night brother the mother mother coffee"
+    "char (continued): birthday garden trip Bill Bill"
    ],
    [
     33,
-    "birthday market guitar promise rain Nadia sailing"
+    "char (continued): letter Nadia guitar Biscuit trip"
+   ],
+   [
+    33,
+    "char (continued): sailing storm Leeds birthday the"
+   ],
+   [
+    33,
+    "char (continued): Bill cat book birthday sailing"
+   ],
+   [
+    33,
+    "char (continued): peanuts letter tea mother coffee"
+   ],
+   [
+    33,
+    "char (continued): tea train guitar book weld night"
+   ],
+   [
+    33,
+    "char (continued): brother the mother mother coffee"
+   ],
+   [
+    33,
+    "char (continued): birthday market guitar promise"
+   ],
+   [
+    33,
+    "char (continued): rain Nadia sailing brother"
    ],
    [
     34,
-    "brother harbour sister mother Biscuit"
+    "char (continued): harbour sister mother Biscuit"
    ],
    [
     35,
@@ -2323,63 +3247,99 @@
    ],
    [
     35,
-    "ship night peanuts Lisbon Bill storm allergic dog"
+    "user (continued): ship night peanuts Lisbon Bill"
    ],
    [
     35,
-    "paramedic tea coffee paramedic lantern cat train"
+    "user (continued): storm allergic dog paramedic tea"
    ],
    [
     35,
-    "sister Nadia Bill mother paramedic brother Lisbon"
+    "user (continued): coffee paramedic lantern cat"
    ],
    [
     35,
-    "lantern Lisbon market harbour peanuts paramedic"
+    "user (continued): train sister Nadia Bill mother"
    ],
    [
     35,
-    "paramedic sailing mother trip market mother letter"
+    "user (continued): paramedic brother Lisbon lantern"
    ],
    [
     35,
-    "Lisbon sailing guitar Leeds Biscuit Lisbon market"
+    "user (continued): Lisbon market harbour peanuts"
    ],
    [
     35,
-    "peanuts Leeds weld sister ship market guitar night"
+    "user (continued): paramedic paramedic sailing"
    ],
    [
     35,
-    "paramedic promise guitar garden dog dog sister"
+    "user (continued): mother trip market mother letter"
    ],
    [
     35,
-    "Biscuit promise dog guitar dog the dog Bill ship"
+    "user (continued): Lisbon sailing guitar Leeds"
    ],
    [
     35,
-    "letter letter Nadia book paramedic sister the trip"
+    "user (continued): Biscuit Lisbon market peanuts"
    ],
    [
     35,
-    "mother paramedic Tom sailing coffee harbour sister"
+    "user (continued): Leeds weld sister ship market"
    ],
    [
     35,
-    "book paramedic dog sailing peanuts weld garden"
+    "user (continued): guitar night paramedic promise"
    ],
    [
     35,
-    "night storm train garden sailing harbour train"
+    "user (continued): guitar garden dog dog sister"
    ],
    [
     35,
-    "sister storm rain peanuts ship market market weld"
+    "user (continued): Biscuit promise dog guitar dog"
+   ],
+   [
+    35,
+    "user (continued): the dog Bill ship letter letter"
+   ],
+   [
+    35,
+    "user (continued): Nadia book paramedic sister the"
+   ],
+   [
+    35,
+    "user (continued): trip mother paramedic Tom"
+   ],
+   [
+    35,
+    "user (continued): sailing coffee harbour sister"
+   ],
+   [
+    35,
+    "user (continued): book paramedic dog sailing"
+   ],
+   [
+    35,
+    "user (continued): peanuts weld garden night storm"
+   ],
+   [
+    35,
+    "user (continued): train garden sailing harbour"
+   ],
+   [
+    35,
+    "user (continued): train sister storm rain peanuts"
+   ],
+   [
+    35,
+    "user (continued): ship market market weld harbour"
    ],
    [
     36,
-    "harbour guitar Lisbon"
+    "user (continued): guitar Lisbon"
    ]
   ],
   [
@@ -2395,43 +3355,67 @@
    ],
    [
     7,
-    "harbour Tom the train rain coffee the paramedic"
+    "user (continued): harbour Tom the train rain"
    ],
    [
     7,
-    "sailing Leeds train trip trip Leeds tea allergic"
+    "user (continued): coffee the paramedic sailing"
    ],
    [
     7,
-    "promise letter trip mother mother peanuts market"
+    "user (continued): Leeds train trip trip Leeds tea"
    ],
    [
     7,
-    "rain dog trip sister guitar Tom storm tea sailing"
+    "user (continued): allergic promise letter trip"
    ],
    [
     7,
-    "train market sailing Lisbon garden Lisbon Nadia"
+    "user (continued): mother mother peanuts market"
    ],
    [
     7,
-    "harbour guitar Bill night letter allergic garden"
+    "user (continued): rain dog trip sister guitar Tom"
    ],
    [
     7,
-    "sister cat promise coffee brother night the market"
+    "user (continued): storm tea sailing train market"
    ],
    [
     7,
-    "peanuts dog tea trip harbour lantern cat sister"
+    "user (continued): sailing Lisbon garden Lisbon"
    ],
    [
     7,
-    "Lisbon mother train brother the sister brother"
+    "user (continued): Nadia harbour guitar Bill night"
+   ],
+   [
+    7,
+    "user (continued): letter allergic garden sister"
+   ],
+   [
+    7,
+    "user (continued): cat promise coffee brother night"
+   ],
+   [
+    7,
+    "user (continued): the market peanuts dog tea trip"
+   ],
+   [
+    7,
+    "user (continued): harbour lantern cat sister"
+   ],
+   [
+    7,
+    "user (continued): Lisbon mother train brother the"
+   ],
+   [
+    7,
+    "user (continued): sister brother guitar trip"
    ],
    [
     8,
-    "guitar trip mother guitar Bill Tom rain"
+    "user (continued): mother guitar Bill Tom rain"
    ]
   ],
   [],
@@ -2446,7 +3430,7 @@
    ],
    [
     19,
-    "ship brother cat Leeds Lisbon rain storm trip tea storm sister"
+    "char (continued): ship brother cat Leeds Lisbon rain storm trip tea storm sister"
    ],
    [
     19,
@@ -2454,15 +3438,15 @@
    ],
    [
     19,
-    "brother peanuts promise the harbour train night garden peanuts night night lantern dog cat mother night ship birthday ship trip Leeds the garden birthday harbour storm trip sailing letter promise"
+    "char (continued): brother peanuts promise the harbour train night garden peanuts night night lantern dog cat mother night ship birthday ship trip Leeds the garden birthday harbour storm trip sailing"
    ],
    [
     19,
-    "market Nadia tea lantern garden weld Leeds promise rain allergic rain book ship Tom Bill book sister rain sailing cat Bill sister book mother dog Tom garden Lisbon sister rain train brother garden"
+    "char (continued): letter promise market Nadia tea lantern garden weld Leeds promise rain allergic rain book ship Tom Bill book sister rain sailing cat Bill sister book mother dog Tom garden Lisbon"
    ],
    [
     20,
-    "coffee dog mother trip mother weld harbour Lisbon train promise rain sister trip weld sailing dog sailing Tom sister"
+    "char (continued): sister rain train brother garden coffee dog mother trip mother weld harbour Lisbon train promise rain sister trip weld sailing dog sailing Tom sister"
    ],
    [
     20,
@@ -2470,11 +3454,11 @@
    ],
    [
     20,
-    "harbour coffee ship paramedic promise tea rain market tea guitar Biscuit Nadia harbour sailing tea Nadia lantern Nadia Biscuit allergic guitar dog coffee cat night guitar coffee garden Tom dog harbour"
+    "char (continued): harbour coffee ship paramedic promise tea rain market tea guitar Biscuit Nadia harbour sailing tea Nadia lantern Nadia Biscuit allergic guitar dog coffee cat night guitar coffee"
    ],
    [
     21,
-    "mother cat"
+    "char (continued): garden Tom dog harbour mother cat"
    ]
   ],
   [
@@ -2494,15 +3478,19 @@
    ],
    [
     20,
-    "sister book garden night tea paramedic ship book paramedic promise tea sister trip promise lantern promise night cat market the cat Tom birthday the Lisbon allergic ship harbour the brother mother the"
+    "char (continued): sister book garden night tea paramedic ship book paramedic promise tea sister trip promise lantern promise night cat market the cat Tom birthday the Lisbon allergic ship harbour the"
    ],
    [
     20,
-    "Leeds peanuts letter lantern night weld harbour the allergic ship Nadia letter night storm rain Biscuit harbour storm weld promise coffee Tom peanuts cat Biscuit cat brother Lisbon sister train"
+    "char (continued): brother mother the Leeds peanuts letter lantern night weld harbour the allergic ship Nadia letter night storm rain Biscuit harbour storm weld promise coffee Tom peanuts cat Biscuit"
+   ],
+   [
+    20,
+    "char (continued): cat brother Lisbon sister train brother Tom sailing market paramedic rain weld trip brother brother the rain sailing peanuts guitar harbour rain ship coffee rain brother paramedic"
    ],
    [
     21,
-    "brother Tom sailing market paramedic rain weld trip brother brother the rain sailing peanuts guitar harbour rain ship coffee rain brother paramedic Biscuit"
+    "char (continued): Biscuit"
    ],
    [
     21,
@@ -2510,15 +3498,15 @@
    ],
    [
     21,
-    "dog sailing paramedic Leeds the lantern trip book dog coffee peanuts peanuts lantern cat market sailing peanuts paramedic Nadia Leeds train peanuts book lantern paramedic the sister Bill night"
+    "char (continued): dog sailing paramedic Leeds the lantern trip book dog coffee peanuts peanuts lantern cat market sailing peanuts paramedic Nadia Leeds train peanuts book lantern paramedic the sister"
    ],
    [
     21,
-    "paramedic Leeds tea the allergic allergic cat weld lantern promise dog Tom harbour guitar lantern mother weld weld weld weld cat sailing brother brother Lisbon lantern coffee storm tea ship coffee"
+    "char (continued): Bill night paramedic Leeds tea the allergic allergic cat weld lantern promise dog Tom harbour guitar lantern mother weld weld weld weld cat sailing brother brother Lisbon lantern"
    ],
    [
     22,
-    "brother dog garden ship garden brother dog Lisbon mother Leeds"
+    "char (continued): coffee storm tea ship coffee brother dog garden ship garden brother dog Lisbon mother Leeds"
    ],
    [
     22,
@@ -2526,11 +3514,11 @@
    ],
    [
     22,
-    "guitar ship Bill dog peanuts weld mother rain Bill the Leeds Lisbon tea allergic guitar Bill birthday peanuts train dog letter the storm Biscuit sailing harbour trip brother night Tom tea cat trip Tom"
+    "user (continued): guitar ship Bill dog peanuts weld mother rain Bill the Leeds Lisbon tea allergic guitar Bill birthday peanuts train dog letter the storm Biscuit sailing harbour trip brother night"
    ],
    [
     23,
-    "paramedic mother night the harbour dog allergic birthday tea dog guitar Tom dog lantern lantern promise harbour promise birthday Tom coffee tea Tom mother the"
+    "user (continued): Tom tea cat trip Tom paramedic mother night the harbour dog allergic birthday tea dog guitar Tom dog lantern lantern promise harbour promise birthday Tom coffee tea Tom mother the"
    ],
    [
     23,
@@ -2538,15 +3526,15 @@
    ],
    [
     23,
-    "allergic guitar tea mother storm dog promise cat coffee sailing night Bill dog night night market peanuts Lisbon birthday market tea Tom ship Lisbon dog sister Tom train Leeds sister garden Biscuit"
+    "user (continued): allergic guitar tea mother storm dog promise cat coffee sailing night Bill dog night night market peanuts Lisbon birthday market tea Tom ship Lisbon dog sister Tom train Leeds sister"
    ],
    [
     23,
-    "harbour dog Biscuit allergic sailing sister book Lisbon Leeds mother market promise Lisbon peanuts promise allergic ship peanuts ship night storm night rain Biscuit Lisbon weld mother tea brother rain"
+    "user (continued): garden Biscuit harbour dog Biscuit allergic sailing sister book Lisbon Leeds mother market promise Lisbon peanuts promise allergic ship peanuts ship night storm night rain Biscuit"
    ],
    [
     24,
-    "ship tea night guitar book Biscuit promise promise Nadia trip harbour guitar allergic coffee Tom garden train coffee rain dog mother"
+    "user (continued): Lisbon weld mother tea brother rain ship tea night guitar book Biscuit promise promise Nadia trip harbour guitar allergic coffee Tom garden train coffee rain dog mother"
    ]
   ],
   [
@@ -2595,7 +3583,7 @@
    ],
    [
     21,
-    "Leeds Leeds market guitar book Biscuit allergic Bill the allergic dog Leeds tea paramedic garden train night garden harbour Biscuit sailing sister allergic garden garden"
+    "user (continued): Leeds Leeds market guitar book Biscuit allergic Bill the allergic dog Leeds tea paramedic garden train night garden harbour Biscuit sailing sister allergic garden garden"
    ],
    [
     22,
@@ -2610,63 +3598,99 @@
    ],
    [
     5,
-    "promise tea rain sailing mother storm market train"
+    "user (continued): promise tea rain sailing mother"
    ],
    [
     5,
-    "train sister harbour Nadia storm Lisbon garden"
+    "user (continued): storm market train train sister"
    ],
    [
     5,
-    "Bill book Lisbon promise Leeds cat Leeds rain"
+    "user (continued): harbour Nadia storm Lisbon"
    ],
    [
     5,
-    "paramedic harbour promise brother ship promise"
+    "user (continued): garden Bill book Lisbon promise"
    ],
    [
     5,
-    "night guitar Nadia train dog night Leeds cat"
+    "user (continued): Leeds cat Leeds rain paramedic"
    ],
    [
     5,
-    "brother night the sailing brother book Lisbon tea"
+    "user (continued): harbour promise brother ship"
    ],
    [
     5,
-    "coffee storm trip allergic birthday sailing dog"
+    "user (continued): promise night guitar Nadia train"
    ],
    [
     5,
-    "guitar birthday night peanuts tea allergic peanuts"
+    "user (continued): dog night Leeds cat brother"
    ],
    [
     5,
-    "Bill coffee brother ship promise allergic brother"
+    "user (continued): night the sailing brother book"
    ],
    [
     5,
-    "brother peanuts tea weld train Tom ship letter"
+    "user (continued): Lisbon tea coffee storm trip"
    ],
    [
     5,
-    "sailing coffee rain train rain Leeds harbour Leeds"
+    "user (continued): allergic birthday sailing dog"
    ],
    [
     5,
-    "sister mother paramedic ship the garden Bill Nadia"
+    "user (continued): guitar birthday night peanuts"
    ],
    [
     5,
-    "book Lisbon lantern peanuts sailing Biscuit"
+    "user (continued): tea allergic peanuts Bill coffee"
    ],
    [
     5,
-    "peanuts Lisbon harbour storm cat letter garden"
+    "user (continued): brother ship promise allergic"
+   ],
+   [
+    5,
+    "user (continued): brother brother peanuts tea weld"
+   ],
+   [
+    5,
+    "user (continued): train Tom ship letter sailing"
+   ],
+   [
+    5,
+    "user (continued): coffee rain train rain Leeds"
+   ],
+   [
+    5,
+    "user (continued): harbour Leeds sister mother"
+   ],
+   [
+    5,
+    "user (continued): paramedic ship the garden Bill"
+   ],
+   [
+    5,
+    "user (continued): Nadia book Lisbon lantern"
+   ],
+   [
+    5,
+    "user (continued): peanuts sailing Biscuit peanuts"
+   ],
+   [
+    5,
+    "user (continued): Lisbon harbour storm cat letter"
+   ],
+   [
+    5,
+    "user (continued): garden Leeds weld promise the"
    ],
    [
     6,
-    "Leeds weld promise the the Biscuit"
+    "user (continued): the Biscuit"
    ],
    [
     6,
@@ -2674,23 +3698,35 @@
    ],
    [
     6,
-    "book book allergic sister harbour sailing Biscuit"
+    "user (continued): book book allergic sister"
    ],
    [
     6,
-    "market mother Nadia brother tea cat brother"
+    "user (continued): harbour sailing Biscuit market"
    ],
    [
     6,
-    "birthday Lisbon lantern letter weld harbour Nadia"
+    "user (continued): mother Nadia brother tea cat"
    ],
    [
     6,
-    "cat market coffee garden the Lisbon sister mother"
+    "user (continued): brother birthday Lisbon lantern"
+   ],
+   [
+    6,
+    "user (continued): letter weld harbour Nadia cat"
+   ],
+   [
+    6,
+    "user (continued): market coffee garden the Lisbon"
+   ],
+   [
+    6,
+    "user (continued): sister mother dog Biscuit"
    ],
    [
     7,
-    "dog Biscuit Biscuit Nadia allergic Biscuit"
+    "user (continued): Biscuit Nadia allergic Biscuit"
    ],
    [
     7,
@@ -2698,27 +3734,39 @@
    ],
    [
     7,
-    "tea weld market birthday sister allergic Lisbon"
+    "char (continued): tea weld market birthday sister"
    ],
    [
     7,
-    "the ship promise harbour lantern trip Nadia sister"
+    "char (continued): allergic Lisbon the ship promise"
    ],
    [
     7,
-    "coffee weld cat brother Tom promise Nadia Lisbon"
+    "char (continued): harbour lantern trip Nadia"
    ],
    [
     7,
-    "Tom dog sister promise sailing rain Bill Nadia"
+    "char (continued): sister coffee weld cat brother"
    ],
    [
     7,
-    "garden trip sailing trip guitar the Nadia lantern"
+    "char (continued): Tom promise Nadia Lisbon Tom dog"
+   ],
+   [
+    7,
+    "char (continued): sister promise sailing rain Bill"
+   ],
+   [
+    7,
+    "char (continued): Nadia garden trip sailing trip"
+   ],
+   [
+    7,
+    "char (continued): guitar the Nadia lantern rain"
    ],
    [
     8,
-    "rain cat"
+    "char (continued): cat"
    ]
   ],
   [
@@ -2750,63 +3798,111 @@
    ],
    [
     5,
-    "sister cat cat market sister garden night the the"
+    "narrator (continued): sister cat cat market sister"
    ],
    [
     5,
-    "Bill Leeds allergic Bill ship guitar brother ship"
+    "narrator (continued): garden night the the Bill"
    ],
    [
     5,
-    "paramedic Biscuit cat sister rain night Tom sister"
+    "narrator (continued): Leeds allergic Bill ship"
    ],
    [
     5,
-    "market Bill tea night letter Biscuit allergic"
+    "narrator (continued): guitar brother ship"
    ],
    [
     5,
-    "guitar Biscuit the weld promise tea paramedic"
+    "narrator (continued): paramedic Biscuit cat sister"
    ],
    [
     5,
-    "Lisbon birthday garden brother trip coffee dog"
+    "narrator (continued): rain night Tom sister market"
    ],
    [
     5,
-    "peanuts garden rain rain weld the train market"
+    "narrator (continued): Bill tea night letter"
    ],
    [
     5,
-    "allergic harbour the weld tea rain train night tea"
+    "narrator (continued): Biscuit allergic guitar"
    ],
    [
     5,
-    "letter trip letter harbour dog Leeds garden"
+    "narrator (continued): Biscuit the weld promise tea"
    ],
    [
     5,
-    "sailing sailing train rain sister mother trip"
+    "narrator (continued): paramedic Lisbon birthday"
    ],
    [
     5,
-    "allergic coffee ship cat sister book birthday"
+    "narrator (continued): garden brother trip coffee"
    ],
    [
     5,
-    "coffee brother ship night guitar sister allergic"
+    "narrator (continued): dog peanuts garden rain rain"
    ],
    [
     5,
-    "Lisbon brother Tom dog Lisbon harbour harbour ship"
+    "narrator (continued): weld the train market"
    ],
    [
     5,
-    "guitar dog harbour sailing mother guitar harbour"
+    "narrator (continued): allergic harbour the weld"
+   ],
+   [
+    5,
+    "narrator (continued): tea rain train night tea"
+   ],
+   [
+    5,
+    "narrator (continued): letter trip letter harbour"
+   ],
+   [
+    5,
+    "narrator (continued): dog Leeds garden sailing"
+   ],
+   [
+    5,
+    "narrator (continued): sailing train rain sister"
+   ],
+   [
+    5,
+    "narrator (continued): mother trip allergic coffee"
+   ],
+   [
+    5,
+    "narrator (continued): ship cat sister book"
+   ],
+   [
+    5,
+    "narrator (continued): birthday coffee brother ship"
+   ],
+   [
+    5,
+    "narrator (continued): night guitar sister allergic"
+   ],
+   [
+    5,
+    "narrator (continued): Lisbon brother Tom dog"
+   ],
+   [
+    5,
+    "narrator (continued): Lisbon harbour harbour ship"
+   ],
+   [
+    5,
+    "narrator (continued): guitar dog harbour sailing"
+   ],
+   [
+    5,
+    "narrator (continued): mother guitar harbour night"
    ],
    [
     6,
-    "night promise"
+    "narrator (continued): promise"
    ]
   ],
   [

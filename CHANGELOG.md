@@ -6,6 +6,19 @@ Muninn is alpha: any release may change the API.
 
 ## Unreleased
 
+### Changed behaviour
+- `fold_chunks` and `fold.drive` name the speaker again on the later pieces of a turn too long
+  for one pass: `render` puts "Brian: " only at the start of the turn, so pieces 2..n now begin
+  "Brian (continued): " and the model can tell who said them (#14). The prefix counts against
+  the budget, so a split turn takes more pieces. The `fold_chunks` section of `golden.json`
+  changed accordingly (17 of its 40 cases: the same words, labelled).
+
+### Added
+- A `continued` keyword on `fold_chunks` and `drive` formats that prefix (default
+  `fold.continued_label`); `continued=None` leaves pieces bare, as before. A label is the text
+  before the turn's first ": " (at most `LABEL_MAX_CHARS`, no newline); without one, nothing is
+  added. A prefix longer than half the budget is left off.
+
 ## 0.1.0a2 - 2026-12-02
 
 ### Added
