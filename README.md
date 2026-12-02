@@ -217,7 +217,7 @@ python -m venv .venv && .venv/bin/pip install -e '.[test]'
 .venv/bin/python -m pytest -q
 ```
 
-Pin a release tag in your app (`muninn @ git+https://github.com/JotunheimPress/muninn@v0.1.0a1`):
+Pin a release tag in your app (`muninn @ git+https://github.com/JotunheimPress/muninn@v0.1.0a2`):
 memory behaviour is part of your prompts, so take new versions on purpose. Requires Python 3.12+.
 
 ### The embedding model
