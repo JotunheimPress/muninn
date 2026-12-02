@@ -6,6 +6,20 @@ Muninn is alpha: any release may change the API.
 
 ## Unreleased
 
+### Added
+- `label=` on `fold_chunks` and `fold.drive`: a callable naming a turn's speaker. With it, the
+  later pieces of a turn too long for one pass begin "Brian (continued): ", so the model can
+  tell who said them; `render` only labels the first (#14). `continued=` formats the prefix
+  (default `fold.continued_label`). The prefix counts against the budget, and one longer than
+  half the budget is left off. Without `label`, output is unchanged: the app names the speaker,
+  because guessing from the text would invent one for a turn that starts "Note: ...".
+
+### Fixed
+- A span of several turns is never cut into pieces. Spans were sized by adding per-turn lengths
+  plus one, so a `render` that joins turns with more (blank lines) could overshoot the budget
+  and be cut, mixing speakers in a piece and ending pieces before turns they carried; a span
+  now gives turns back until its real render fits. `golden.json` is unchanged.
+
 ## 0.1.0a2 - 2026-12-02
 
 ### Added
