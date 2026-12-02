@@ -1,10 +1,10 @@
-"""Splitting a range of turns into context-sized fold passes.
+"""Splitting a range of turns into context-sized fold passes, and running them.
 
 Every memory fold (a session summary, a cross-session memory, an assistant's
 notes) renders a stretch of turns as a transcript and asks the model to fold it
 into what it already has. This module decides how much transcript one pass may
-carry and where the passes break. What the pass *says* — the prompt — belongs to
-the caller's profile.
+carry and where the passes break (`fold_chunks`), and `drive` runs them, committing
+only whole turns. What the pass *says* — the prompt — belongs to the caller's profile.
 """
 from __future__ import annotations
 
@@ -65,6 +65,20 @@ def fold_chunks(messages: Sequence, start: int, upto: int,
     (so end indices may repeat, but never go backwards).
     """
     chunks: list[tuple[int, str]] = []
+    for lo, hi, pieces in _spans(messages, start, upto, render, budget):
+        # A turn too long for one pass is folded in several, never cut short. Only the
+        # last piece ends at `hi`: the others end at `lo`, so a caller that records its
+        # progress after each pass never marks the turn folded before all of it is.
+        chunks += [(lo, p) for p in pieces[:-1]] + [(hi, pieces[-1])]
+    return chunks
+
+
+def _spans(messages: Sequence, start: int, upto: int, render: Callable[[Sequence], str],
+           budget: int) -> list[tuple[int, int, list[str]]]:
+    """The passes of [start, upto) as (lo, hi, pieces): turns [lo, hi) rendered and cut to
+    `budget`. One piece, unless it is a single turn longer than the whole budget. Spans
+    that render to nothing (system-only stretches) are left out."""
+    spans: list[tuple[int, int, list[str]]] = []
     lo = start
     while lo < upto:
         hi, size = lo, 0
@@ -77,13 +91,9 @@ def fold_chunks(messages: Sequence, start: int, upto: int,
         hi = max(hi, lo + 1)          # one turn longer than the whole budget: take it alone
         text = render(messages[lo:hi])
         if text.strip():              # skip system-only stretches
-            pieces = _split(text, budget)
-            # A turn too long for one pass is folded in several, never cut short. Only the
-            # last piece ends at `hi`: the others end at `lo`, so a caller that records its
-            # progress after each pass never marks the turn folded before all of it is.
-            chunks += [(lo, p) for p in pieces[:-1]] + [(hi, pieces[-1])]
+            spans.append((lo, hi, _split(text, budget)))
         lo = hi
-    return chunks
+    return spans
 
 
 def _split(text: str, budget: int) -> list[str]:
@@ -130,22 +140,11 @@ class Run:
     passes: int = 0               # step calls that returned a state, committed or not
     units: int = 0                # units committed
     stopped: str = ""             # why it stopped before `upto`: "refused", "failed: …"; "" = done
-    pieces_dropped: int = 0       # pieces of an uncommitted unit thrown away when it stopped
+    pieces_dropped: int = 0       # pieces of the unit it stopped in that were not committed:
+                                  # those that landed, plus the one that refused or failed
 
 
 Step = Callable[[Any, Pass], Union[Any, Awaitable[Any]]]
-
-
-def _units(chunks: list[tuple[int, str]], start: int) -> list[tuple[int, int, list[str]]]:
-    """Group `fold_chunks` output into units: (start, end, transcripts). A piece whose end
-    doesn't move past the previous unit's is part of the next unit (a split turn)."""
-    units, pending, prev = [], [], start
-    for end, text in chunks:
-        pending.append(text)
-        if end > prev:
-            units.append((prev, end, pending))
-            pending, prev = [], end
-    return units
 
 
 async def drive(messages: Sequence, start: int, upto: int, render: Callable[[Sequence], str],
@@ -165,36 +164,55 @@ async def drive(messages: Sequence, start: int, upto: int, render: Callable[[Seq
     `Pass.messages` (the unit's turns) is given on the final piece only, so per-turn work
     such as fact extraction runs once per turn. `Pass.text` is the whole unit's transcript.
 
-    Never raises: an exception from `step` stops the run as a refusal does
-    (`Run.stopped = "failed: …"`). When everything is committed, or nothing in the range
+    Never raises: an exception from `step`, `render` or `clone` stops the run as a refusal
+    does (`Run.stopped = "failed: …"`), keeping what was committed. `upto` is clamped to
+    `len(messages)`. When everything is committed, or nothing in the range
     renders (system-only turns), `Run.end == upto`, so the caller doesn't rescan them.
     Work that can't be undone (index writes, saves) belongs after `drive`, from `Run.state`.
     """
+    upto = min(upto, len(messages))           # never mark turns folded that don't exist
     run = Run(state=state, end=start)
-    units = _units(fold_chunks(messages, start, upto, render, budget), start)
-    for u_start, u_end, texts in units:
-        work = clone(run.state)
-        # A split unit is one turn: render it whole rather than re-join the pieces.
-        whole = texts[0] if len(texts) == 1 else render(messages[u_start:u_end])
+    if upto <= start:
+        return run
+    try:
+        spans = _spans(messages, start, upto, render, budget)
+    except Exception as exc:                      # noqa: BLE001 — best effort
+        return _stop(run, f"failed: {exc}", start, upto, 0)
+    for lo, hi, texts in spans:
+        u_start = run.end                         # a unit also covers a skipped stretch before it
+        try:
+            work = clone(run.state)
+        except Exception as exc:                  # noqa: BLE001 — a state deepcopy can't copy
+            return _stop(run, f"failed: {exc}", u_start, hi, 0)
+        whole = texts[0]
+        if len(texts) > 1:                        # a split turn: render it whole, not re-joined
+            try:
+                whole = render(messages[lo:hi])
+            except Exception:                     # noqa: BLE001 — fall back to the pieces
+                whole = "\n".join(texts)
         done = 0
         for i, transcript in enumerate(texts, start=1):
             final = i == len(texts)
-            p = Pass(transcript=transcript, start=u_start, end=u_end, piece=i, pieces=len(texts),
-                     messages=messages[u_start:u_end] if final else (), text=whole)
+            p = Pass(transcript=transcript, start=u_start, end=hi, piece=i, pieces=len(texts),
+                     messages=messages[u_start:hi] if final else (), text=whole)
             try:
                 out = step(work, p)
                 if inspect.isawaitable(out):
                     out = await out
-            except Exception as exc:                      # noqa: BLE001 — best effort
-                print(f"[fold] step failed at turns {u_start}-{u_end}: {exc}", flush=True)
-                run.stopped, run.pieces_dropped = f"failed: {exc}", done
-                return run
+            except Exception as exc:              # noqa: BLE001 — best effort
+                return _stop(run, f"failed: {exc}", u_start, hi, done + 1)
             if out is None:
-                run.stopped, run.pieces_dropped = "refused", done
-                return run
+                return _stop(run, "refused", u_start, hi, done + 1)
             work, done = out, done + 1
             run.passes += 1
-        run.state, run.end = work, u_end
+        run.state, run.end = work, hi
         run.units += 1
     run.end = max(run.end, upto)
+    return run
+
+
+def _stop(run: Run, why: str, lo: int, hi: int, dropped: int) -> Run:
+    if why.startswith("failed"):
+        print(f"[fold] stopped at turns {lo}-{hi}: {why}", flush=True)
+    run.stopped, run.pieces_dropped = why, dropped
     return run

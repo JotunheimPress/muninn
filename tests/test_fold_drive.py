@@ -61,7 +61,7 @@ def test_a_refused_piece_rolls_back_the_whole_turn():
     initial = {"notes": []}
     run = _run(msgs, step, initial)
     assert run.state["notes"] == ["short"]                      # nothing of the long turn
-    assert run.end == 1 and run.stopped == "refused" and run.pieces_dropped == 1
+    assert run.end == 1 and run.stopped == "refused" and run.pieces_dropped == 2
     assert initial == {"notes": []}                             # the caller's object untouched
 
 
@@ -114,3 +114,49 @@ def test_start_and_upto_bound_the_range():
 def test_an_empty_range_does_nothing():
     run = _run(_turns("a"), _collect, [], start=1, upto=1)
     assert run.state == [] and run.end == 1 and run.passes == 0
+
+
+def _refuse_second_piece_of_long(state, p):
+    if p.pieces > 1 and p.piece == 2:
+        return None
+    return state + [(p.start, p.end, p.pieces, p.transcript)]
+
+
+def test_a_split_turn_after_a_system_turn_is_still_one_unit():
+    # The first piece's end (the long turn's own index) is past the previous unit's end when
+    # a system-only stretch was skipped: it must not be committed as a unit of its own.
+    for msgs, long_at in ((_turns(None, LONG), 1), (_turns("a" * 99, None, LONG), 2)):
+        run = _run(msgs, _refuse_second_piece_of_long, [])
+        assert all(LONG.split()[0] not in t for *_, t in run.state)       # nothing of LONG
+        assert run.end <= long_at and run.stopped == "refused"
+
+
+def test_the_unit_after_a_skipped_stretch_covers_it():
+    msgs = _turns("a" * 99, None, LONG)
+    seen = []
+    def step(state, p):
+        seen.append((p.start, p.end, p.pieces, [m.content for m in p.messages]))
+        return state
+    run = _run(msgs, step, [])
+    split = [x for x in seen if x[2] > 1]
+    assert {(s, e) for s, e, *_ in split} == {(1, 3)}                    # one unit, system turn in it
+    assert split[-1][3] == ["", LONG] and all(x[3] == [] for x in split[:-1])
+    assert run.end == 3
+
+
+def test_clone_or_render_failing_stops_without_raising():
+    class Uncopyable:
+        def __deepcopy__(self, memo):
+            raise TypeError("cannot copy")
+    run = _run(_turns("a" * 60), lambda s, p: s, Uncopyable())
+    assert run.stopped == "failed: cannot copy" and run.end == 0
+
+    def bad_render(ms):
+        raise ValueError("odd message")
+    run = asyncio.run(fold.drive(_turns("a"), 0, 1, bad_render, lambda s, p: s, []))
+    assert run.stopped == "failed: odd message" and run.end == 0
+
+
+def test_upto_past_the_end_is_clamped():
+    run = _run(_turns("a" * 60, "b" * 60), _collect, [], upto=9)
+    assert run.end == 2
