@@ -5,7 +5,7 @@ apps import Muninn, never the other way round.
 
 Modules:
   context       the context window: effective size, token estimate, history fit
-  fold          splitting a range of turns into context-sized fold passes
+  fold          context-sized fold passes over a range of turns; `drive` runs them, whole turns only
   recall        embedding index per scope + the margin-gated relevance search
   facts         semantic dedupe of candidate facts
   embeddings    local BGE-small ONNX/CPU sentence embeddings (optional extra)
