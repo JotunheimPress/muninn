@@ -18,4 +18,4 @@ Modules:
   checks        drop non-memory lines: task talk, echoed prompt rules, pasted transcript
   text          strip_reasoning: only the answer from a model's output, before it is stored
 """
-__version__ = "0.1.0a2"         # PEP 440; see CHANGELOG.md. The only place the version is set.
+__version__ = "0.1.0a3"         # PEP 440; see CHANGELOG.md. The only place the version is set.
