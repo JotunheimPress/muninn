@@ -6,6 +6,8 @@ Muninn is alpha: any release may change the API.
 
 ## Unreleased
 
+## 0.1.0a4 - 2026-12-02
+
 ### Added
 - `choice`: an optional choice backend for the decisions memory makes (#17). `Choose` is
   `async choose(text, question, {label: description}) -> (label, confidence) | None`, answered
