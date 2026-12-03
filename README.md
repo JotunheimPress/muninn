@@ -40,6 +40,7 @@ flowchart LR
             FOLD["fold<br/>fold_chunks, fold_budget"]
             TEXT["text<br/>strip_reasoning"]
             SUM["summary<br/>finish, join, repair_stand"]
+            ROLL["rolling, consolidate<br/>append, condense, review"]
             CHK["checks<br/>clean_memory, keep_facts"]
             FACTS["facts<br/>dedupe_facts"]
             UPD["relationship.update<br/>recall.index_add"]
@@ -48,6 +49,7 @@ flowchart LR
             EMO["emotion<br/>labels, valence_of"]
             MOD["models<br/>Relationship, RelationshipPreset"]
             EMB["embeddings<br/>BGE-small, ONNX, CPU, optional"]
+            CHO["choice<br/>optional choice backend"]
         end
     end
 
@@ -58,10 +60,12 @@ flowchart LR
     POLICY --> FOLD
     FOLD --> SUM
     SUM --> CHK
+    SUM --> ROLL
     CHK --> FACTS
     RECALL --> EMB
     FACTS --> EMB
     REL --> MOD
+    FACTS -. "with a backend" .-> CHO
     UPD --> EMO
     CHK -. "clean notes and facts, returned" .-> STORE
     UPD -. "updated relationship, returned" .-> STORE
@@ -141,10 +145,19 @@ sequenceDiagram
 | `episodic` | what one character remembers about another: `Moment`s (sharp relationship changes, no model call) and `Note`s (app-extracted), recorded, capped and rendered (`PersonMemory`, `record_moment`, `add_notes`, `render`) |
 | `summary` | the closing `Where things stand:` line: drop a cut-off last line, keep exactly one stand line last, repair it with one short call when missing |
 | `rolling` | a rolling summary that can't lose the story: each pass appends notes for its new turns, the oldest notes are condensed past a budget (the newest never), and every pass goes through one gate (`check`: empty, story-shaped, echoed prompt); a refused pass changes nothing |
+| `consolidate` | long-term bullets that only grow by appending (`append`, `append_items` with `Bullet` dates), and a review pass once a chat ends that may only delete (`review_prompt`, `parse_drops`, `drop`; at most `MAX_DROP_SHARE`, half, per pass) |
 | `checks` | `clean_memory` / `keep_facts`: drop task talk, whole-line italic asides, echoed prompt rules and pasted transcript from a memory pass; the stand line is never touched |
 | `text` | `strip_reasoning`: the answer only, no reasoning or template tags (for an app's `generate_answer`) |
 
 The reasons behind every constant are in the comments next to it.
+
+## Documentation
+
+The [wiki](https://github.com/JotunheimPress/muninn/wiki) has a page per topic. Start with
+[Chat Memory Management](https://github.com/JotunheimPress/muninn/wiki/Chat-Memory-Management)
+if you are adding long-term memory to a chat for the first time: what a memory system adds over
+session history and a summary fold, short-, medium- and long-term memory, and how they share the
+context window.
 
 ## Plugging in an app
 
