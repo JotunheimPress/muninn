@@ -1,4 +1,5 @@
-"""Dropping candidate facts that restate something already stored.
+"""Dropping candidate facts that restate something already stored; with an optional choice
+backend (`muninn.choice`), which turns are worth reading for facts and how long a fact lasts.
 
 `match_facts` is the
 same comparison, but it also says WHICH stored item a candidate repeats, so the
@@ -9,9 +10,10 @@ from __future__ import annotations
 import math
 import re
 from dataclasses import dataclass
-from typing import Optional, Sequence
+from datetime import datetime, timedelta
+from typing import Any, Callable, Mapping, Optional, Sequence
 
-from muninn import embeddings
+from muninn import choice, embeddings
 
 DEDUPE_SIM = 0.86    # cosine above this against an existing fact -> drop
 
@@ -234,3 +236,131 @@ def dedupe_facts(candidates: list[str], existing: list[str],
     isn't available. Use `match_facts` to learn which stored item a dropped one repeats.
     """
     return [m.text for m in match_facts(candidates, existing, threshold, lexical) if m.new]
+
+
+# --- what is worth reading for facts (issue #17) -----------------------------------------
+#
+# An extractor shown small talk stores it. Asked of 48 hand-labelled user turns × 3 runs
+# what to remember from each, a 24B generating model was right 120/144 and invented 21
+# memories where only "nothing" was right: standing instructions mined from one-off requests
+# ("Play some jazz", "Good night"). A choice backend (`muninn.choice`) was right 138/144 and
+# invented none; it missed 6 (two real instructions, called "nothing" at 0.63 and 0.83).
+# An invented memory goes into every later prompt; a missed one is said again. So a turn is
+# skipped only on a confident "nothing", and every other answer, or none, keeps it.
+
+GATE_QUESTION = "What, if anything, should be remembered long-term from this message?"
+GATE_LABELS = {
+    "instruction": "a standing instruction for how the AI should behave from now on",
+    "fact": "a lasting fact about the user or their life",
+    "event": "something time-bound about the user: a plan, appointment or visit",
+    "nothing": "nothing worth remembering: small talk, a one-off request, a question, a passing mood",
+}
+GATE_NOTHING = "nothing"
+GATE_MIN = 0.9
+
+
+async def worth_reading(choose: Optional[choice.Choose], items: Sequence,
+                        text: Callable[[Any], str] = lambda x: x, *,
+                        question: str = GATE_QUESTION, labels: Mapping[str, str] = GATE_LABELS,
+                        nothing: str = GATE_NOTHING, min_conf: float = GATE_MIN) -> list:
+    """The `items` an extractor should read: all of them, less those the backend is sure
+    (`min_conf`) hold nothing. `text(item)` is what is asked about (a message's content).
+
+    Without `choose`, or with no usable answer, every item is kept. An app whose items share
+    nothing (every one dropped) may skip the extraction call. The labels and question are the
+    app's to change; the defaults are the wording measured above."""
+    keep = []
+    for item in items:
+        got = await choice.ask(choose, text(item), question, labels)
+        if got is not None and got[0] == nothing and got[1] >= min_conf:
+            continue
+        keep.append(item)
+    return keep
+
+
+# --- how long a fact lasts (issue #17) ---------------------------------------------------
+#
+# "Tom and Bill are visiting next month" is true until they have been; stored as a lasting
+# fact it is recalled for years. A choice backend labelled such events at 0.85-0.97. Without
+# one, words that name a time decide.
+
+LIFETIME_QUESTION = "Will this fact about the user stay true, or does it end?"
+LIFETIME_LABELS = {
+    "lasting": "lasting: true for the foreseeable future (a name, a home, a family member, a preference)",
+    "timebound": "time-bound: a plan, appointment, visit, trip or passing state that ends",
+}
+LIFETIME_MIN = 0.6
+DEFAULT_TIMEBOUND_DAYS = 30   # a time-bound fact whose words name no date
+
+_NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
+        "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "a": 1, "an": 1, "a couple of": 2, "a few": 3}
+_WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september",
+           "october", "november", "december"]
+TIME_WORDS = re.compile(r"\b(today|tonight|tomorrow|this (?:week|weekend|month)|next (?:week|weekend|month|year)|"
+                        r"on (?:the )?\d|in \w+ (?:days?|weeks?|months?)|"
+                        + "|".join(_WEEKDAYS) + "|" + "|".join(_MONTHS) + r")\b", re.I)
+
+
+async def lifetime(text: str, choose: Optional[choice.Choose] = None,
+                   now: Optional[datetime] = None) -> tuple[str, str]:
+    """A fact's kind and end date: ("", "") for lasting, ("timebound", ISO date) for a plan,
+    appointment, visit or state that ends (`expires_from`). The backend decides when it
+    answers: "timebound" at `LIFETIME_MIN` or more, anything else lasting. Without one,
+    `TIME_WORDS` in the text decide."""
+    now = now or datetime.now()
+    got = await choice.ask(choose, text, LIFETIME_QUESTION, LIFETIME_LABELS)
+    bound = (got[0] == "timebound" and got[1] >= LIFETIME_MIN) if got is not None \
+        else bool(TIME_WORDS.search(text))
+    if not bound:
+        return "", ""
+    return "timebound", expires_from(text, now).date().isoformat()
+
+
+def expires_from(text: str, now: datetime) -> datetime:
+    """When a time-bound fact stops being true, read from its words, with a day's grace:
+    "tomorrow", "next weekend", "on Thursday", "on the 12th", "in three weeks", "in March".
+    No date in it: DEFAULT_TIMEBOUND_DAYS."""
+    t = text.lower()
+    day = timedelta(days=1)
+    if re.search(r"\b(today|tonight)\b", t):
+        return now + day
+    if "tomorrow" in t:
+        return now + 2 * day
+    m = re.search(r"\bin (a couple of|a few|an?|\d+|" + "|".join(k for k in _NUM if " " not in k) +
+                  r") (day|week|month)s?\b", t)
+    if m:
+        word = m.group(1)
+        n = int(word) if word.isdigit() else _NUM[word]
+        unit = {"day": 1, "week": 7, "month": 31}[m.group(2)]
+        return now + timedelta(days=n * unit + 2)
+    if re.search(r"\bthis weekend\b", t):
+        return now + timedelta(days=(6 - now.weekday()) + 1)
+    if re.search(r"\bnext weekend\b", t):
+        return now + timedelta(days=(6 - now.weekday()) + 8)
+    if re.search(r"\bthis week\b", t):
+        return now + timedelta(days=(6 - now.weekday()) + 1)
+    if re.search(r"\bnext week\b", t):
+        return now + timedelta(days=(6 - now.weekday()) + 8)
+    if re.search(r"\bthis month\b", t):
+        return (now.replace(day=1) + timedelta(days=32)).replace(day=1)
+    if re.search(r"\bnext month\b", t):
+        return (now.replace(day=1) + timedelta(days=63)).replace(day=1)
+    if re.search(r"\bnext year\b", t):
+        return now.replace(year=now.year + 2, month=1, day=1)
+    for i, wd in enumerate(_WEEKDAYS):
+        if re.search(rf"\b{wd}\b", t):
+            return now + timedelta(days=((i - now.weekday()) % 7 or 7) + 1)
+    m = re.search(r"\b(?:on )?the (\d{1,2})(?:st|nd|rd|th)?\b", t)
+    if m and 1 <= int(m.group(1)) <= 31:
+        d = int(m.group(1))
+        target = now.replace(day=min(d, 28)) if d > 28 else now.replace(day=d)
+        if target.date() < now.date():
+            target = (now.replace(day=1) + timedelta(days=32)).replace(day=min(d, 28))
+        return target + day
+    for i, mon in enumerate(_MONTHS, 1):
+        if re.search(rf"\b{mon}\b", t):
+            year = now.year + (1 if i < now.month else 0)
+            end = datetime(year + (i == 12), i % 12 + 1, 1)          # the first of the month after
+            return end + day
+    return now + timedelta(days=DEFAULT_TIMEBOUND_DAYS)

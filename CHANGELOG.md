@@ -6,6 +6,21 @@ Muninn is alpha: any release may change the API.
 
 ## Unreleased
 
+### Added
+- `choice`: an optional choice backend for the decisions memory makes (#17). `Choose` is
+  `async choose(text, question, {label: description}) -> (label, confidence) | None`, answered
+  from a model's label probabilities; `choice.ask` never raises and reads an error, an unknown
+  label or a bad confidence as no answer. Every step that takes one does what it did before
+  without one, so `golden.json` is unchanged.
+- `facts.worth_reading`: the turns an extractor should read, less those the backend is sure
+  (`GATE_MIN` 0.9) hold nothing. Measured on 48 labelled user turns × 3: a generating model
+  invented 21 memories, a choice backend none (6 missed).
+- `facts.lifetime` and `facts.expires_from`: whether a fact lasts or ends, and its end date read
+  from its words ("tomorrow", "on Thursday", "in three weeks", "in March"). The backend decides
+  at `LIFETIME_MIN` 0.6; without one, `TIME_WORDS` do.
+- `relationship.classify_activity(..., choose=)`: with a backend, "any affectionate or intimate
+  touch?" first (none is rung 0), then the rung. Without both answers, the prompt as before.
+
 ## 0.1.0a3 - 2026-12-02
 
 ### Added

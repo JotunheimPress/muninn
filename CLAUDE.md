@@ -8,7 +8,7 @@ rules and a table of every module; read it first.
 
 - `muninn/` — the package, one module per concern (`context`, `fold`, `recall`, `facts`,
   `reinforce`, `embeddings`, `emotion`, `models`, `relationship`, `names`, `episodic`, `summary`,
-  `rolling`, `checks`, `consolidate`, `text`)
+  `rolling`, `checks`, `consolidate`, `text`, `choice`)
 - `tests/` — pytest; `tests/data/golden.json` pins the behaviour of the code Muninn was extracted from
   (`test_golden.py`). A diff there is a behaviour change: decide it on purpose, update the golden
   file in the same commit, and say why. Never regenerate it just to pass.
