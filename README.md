@@ -130,12 +130,13 @@ sequenceDiagram
 | `context` | effective window (setting vs backend), token estimate, `fit_history`, fold budget |
 | `fold` | `drive` (runs the fold passes and commits only whole turns: a refused pass never leaves half a turn folded), `fold_chunks` (context-sized passes, never truncation; with `label=`, a split turn's later pieces name their speaker), `fold_budget` |
 | `recall` | an index per scope, `index_add` / `index_search` (margin gate) / `recall_block`; `index_count`, `index_trim`, `index_keyword_search`. The path's suffix picks the store: `.npz` (one numpy file, rewritten on each change) or `.db` (SQLite, a row per entry, FTS5 keyword index; an `.npz` sibling is imported once, or kept as `.unreadable` / `.unimported` when it can't be; a `.db` is never deleted, even empty; vectors of another length are refused). Writes to one index are serialised per process; only `.db` is safe across processes. `max_vectors` caps a scope (None: no cap) |
-| `facts` | `dedupe_facts` (embedding cosine, string fallback); `match_facts` says which stored item a candidate repeats; a veto keeps facts that swap a name, place or number; opt-in lexical reword check without the embedder |
+| `facts` | `dedupe_facts` (embedding cosine, string fallback); `match_facts` says which stored item a candidate repeats; a veto keeps facts that swap a name, place or number; opt-in lexical reword check without the embedder. With a choice backend: `worth_reading` (skip turns that surely hold nothing before extracting) and `lifetime` (does a fact last, or end, and when: `expires_from`) |
+| `choice` | the optional choice backend for decisions (`Choose`: a label and a confidence from the model's probabilities, or None); `ask` never raises. Every step that takes one falls back to its old behaviour without it |
 | `reinforce` | items keep the days they were restated; ACT-R strength; `evict` drops the weakest auto item first, newest quarter protected, curated last. Used by `episodic.add_notes` and `consolidate.append_items` (`Bullet`, `sync`). Ported in spirit from [claude-mem](https://github.com/thedotmack/claude-mem) (Apache-2.0) |
 | `embeddings` | BGE-small-en-v1.5 int8, ONNX, CPU; model files from `EMBED_MODEL` / `EMBED_TOKENIZER` |
 | `emotion` | core 8 / full 28 labels, `EMOTION_VALENCE`, `valence_of` |
 | `models` | `Relationship`, `RelationshipPreset` (on-disk format: keep fields stable) |
-| `relationship` | axes, stages, intimacy ladder, `Pronouns`, `descriptor`, `boundary_note`, milestones |
+| `relationship` | axes, stages, intimacy ladder, `Pronouns`, `descriptor`, `boundary_note`, milestones; `classify_activity` (the rung a passage depicts; with a choice backend, "any touch?" first) |
 | `names` | finding characters in text: whole words, titles skipped (`mentioned`, `lines_about`) |
 | `episodic` | what one character remembers about another: `Moment`s (sharp relationship changes, no model call) and `Note`s (app-extracted), recorded, capped and rendered (`PersonMemory`, `record_moment`, `add_notes`, `render`) |
 | `summary` | the closing `Where things stand:` line: drop a cut-off last line, keep exactly one stand line last, repair it with one short call when missing |
@@ -160,6 +161,12 @@ An app needs four things:
    a pydantic model, so `model_dump_json()` is its on-disk format.
 4. **Its own prompts.** The fold and fact prompts are the app's. Pass them to `clean_memory` /
    `keep_facts` so echoed rules can be recognised.
+
+Optionally, **a choice backend** (`muninn.choice`): `async choose(text, question, {label:
+description}) -> (label, confidence) | None`, answered from a model's label probabilities rather
+than generated text. `facts.worth_reading`, `facts.lifetime` and `relationship.classify_activity`
+use it for their decisions when given one, and do what they did before when not. On 48 labelled
+user turns, a choice backend invented no memories where a generating model invented 21.
 
 A minimal integration (`tests/test_readme_example.py` runs this block, so it stays correct):
 

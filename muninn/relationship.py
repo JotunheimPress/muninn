@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
+from typing import Optional
 
+from muninn import choice
 from muninn.emotion import valence_of
 from muninn.models import Relationship
 
@@ -113,10 +115,31 @@ def update(rel: Relationship, emotion: str, power: float = 0.0, social: float = 
     return rel
 
 
-async def classify_activity(kobold, reply: str) -> int:
-    """Estimate the most explicit physical-intimacy tier (0-7) depicted in the reply."""
+# With a choice backend (`muninn.choice`, issue #17) the rung is two questions: is there any
+# affectionate or intimate touch, then which rung. Asked as one 0-7 choice, a backend put plain
+# talk on rung 1 (4 of 16 passages), which would let escalation build willingness from nothing.
+# With the touch question first, on 18 labelled passages: touch right 18/18, rung exact 15/18,
+# every miss an underestimate (which only slows the gain). The generating prompt below got 14/16
+# exact with one overestimate.
+TOUCH_QUESTION = "Do the characters touch each other with affection or desire in this passage?"
+TOUCH_LABELS = {
+    "touch": "they hug, kiss, caress or are physically intimate",
+    "none": "no affectionate or intimate touch: talking, working, arguing, or a handover",
+}
+RUNG_QUESTION = "What is the MOST explicit physical intimacy actually depicted in this passage?"
+
+
+async def classify_activity(kobold, reply: str, choose=None) -> int:
+    """Estimate the most explicit physical-intimacy tier (0-7) depicted in the reply.
+
+    `choose`: an optional choice backend (`muninn.choice.Choose`). It decides when it
+    answers both questions; otherwise the generating prompt does, as without one."""
     if not reply.strip():
         return 0
+    if choose is not None:
+        tier = await _activity_choice(choose, reply)
+        if tier is not None:
+            return tier
     options = "; ".join(f"{i}={l}" for i, l in enumerate(PHYSICAL_TIERS))
     prompt = (
         "Read the passage and identify the MOST explicit physical intimacy actually depicted. "
@@ -129,6 +152,18 @@ async def classify_activity(kobold, reply: str) -> int:
         return 0
     m = re.search(r"[0-7]", out or "")
     return int(m.group()) if m else 0
+
+
+async def _activity_choice(choose, reply: str) -> Optional[int]:
+    """The rung from a choice backend, or None when it gives no usable answer."""
+    touch = await choice.ask(choose, reply, TOUCH_QUESTION, TOUCH_LABELS)
+    if touch is None:
+        return None
+    if touch[0] == "none":
+        return 0                      # no touch is 0, whatever rung would have been picked
+    rung = await choice.ask(choose, reply, RUNG_QUESTION,
+                            {str(i): label for i, label in enumerate(PHYSICAL_TIERS) if i})
+    return int(rung[0]) if rung is not None else None
 
 
 def escalate(rel: Relationship, act_tier: int, social: float) -> None:
