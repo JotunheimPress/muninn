@@ -22,6 +22,10 @@ Muninn is alpha: any release may change the API.
   `facts.about_user` (choice backend: about the user, or the task?): candidates for promotion
   to the commons, which the user confirms. `ABOUT_MIN` (0.7) is not measured yet.
 
+### Fixed
+- `test_without_embedder_lexical_is_off_unless_asked` turns the embedder off itself, so the suite
+  passes where the embedding model is installed.
+
 ## 0.1.0a4 - 2026-12-02
 
 ### Added
