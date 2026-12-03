@@ -205,6 +205,12 @@ async def fold_memory(llm, turns, start, upto, render, window, previous=""):
     return run.state, run.end                       # store both; `end` is the high-water mark
 ```
 
+For a whole chat built this way, see [`examples/memory_chat.py`](examples/memory_chat.py): per-user
+storage, the window budget, `drive` with `rolling.fold`, a long-term facts list and recall, next to
+the plain chat it replaces ([`examples/basic_chat.py`](examples/basic_chat.py)). The wiki page
+[Adding Memory to a Basic Chat](https://github.com/JotunheimPress/muninn/wiki/Adding-Memory-to-a-Basic-Chat)
+walks through the difference; `tests/test_examples.py` runs both.
+
 After each reply, move the relationship with the reply's emotion,
 `relationship.update(rel, emotion)`, and index the user's own turns for recall:
 `recall.index_add(index_path, [{"text": …, "kind": "turn"}])`.
