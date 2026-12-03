@@ -8,9 +8,11 @@ rules and a table of every module; read it first.
 
 - `muninn/` — the package, one module per concern (`context`, `fold`, `recall`, `facts`,
   `reinforce`, `embeddings`, `emotion`, `models`, `relationship`, `names`, `episodic`, `summary`,
-  `rolling`, `checks`, `consolidate`, `text`, `choice`)
+  `rolling`, `checks`, `consolidate`, `text`, `choice`, `lanes`)
 - `examples/` — `basic_chat.py` / `memory_chat.py`, the before and after of the wiki page
   "Adding Memory to a Basic Chat"; `tests/test_examples.py` runs them, so keep the page's code in step
+- `tests/test_lanes_calibration.py` re-measures `lanes.related` on `tests/lanes_cases.py` with the real
+  embedding model (skipped without it); run it after changing the model or `RELATED_*`
 - `tests/` — pytest; `tests/data/golden.json` pins the behaviour of the code Muninn was extracted from
   (`test_golden.py`). A diff there is a behaviour change: decide it on purpose, update the golden
   file in the same commit, and say why. Never regenerate it just to pass.

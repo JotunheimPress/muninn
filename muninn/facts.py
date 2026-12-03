@@ -4,12 +4,13 @@ backend (`muninn.choice`), which turns are worth reading for facts and how long 
 `match_facts` is the
 same comparison, but it also says WHICH stored item a candidate repeats, so the
 caller can reinforce it (`muninn.reinforce`) instead of losing the signal.
+`about_user` and `across_lanes` find candidates for the commons of the memory-lanes design.
 """
 from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Callable, Mapping, Optional, Sequence
 
@@ -364,3 +365,99 @@ def expires_from(text: str, now: datetime) -> datetime:
             end = datetime(year + (i == 12), i % 12 + 1, 1)          # the first of the month after
             return end + day
     return now + timedelta(days=DEFAULT_TIMEBOUND_DAYS)
+
+
+# --- promotion to the commons (issue #21, wiki "Memory Lanes") ------------------------------
+#
+# A fact extracted in one lane (conversation) stays in that lane. Facts about the USER rather
+# than the task go to the commons that every lane reads, but only when the user confirms:
+# these functions find the candidates and the evidence, they never promote anything.
+
+ABOUT_QUESTION = "Is this fact about the user themselves, or only about the task or conversation it came from?"
+ABOUT_LABELS = {
+    "user": "about the user: who they are, their preferences, setup, habits or standing "
+            "instructions, true whatever they are working on",
+    "task": "about one task or conversation: its details, data, steps, names or decisions",
+}
+# Not yet measured (no labelled set yet). Low enough to suggest, because the user confirms
+# every promotion; raise it if suggestions turn out to be noise.
+ABOUT_MIN = 0.7
+
+
+async def about_user(choose: Optional[choice.Choose], fact: str, *, question: str = ABOUT_QUESTION,
+                     labels: Mapping[str, str] = ABOUT_LABELS, user: str = "user",
+                     min_conf: float = ABOUT_MIN) -> Optional[bool]:
+    """True if the backend is sure (`min_conf`) `fact` is about the user, False if sure it is
+    about the task, None without a backend or a confident answer: then `across_lanes`
+    alone is the evidence."""
+    got = await choice.ask(choose, fact, question, labels)
+    if got is None or got[1] < min_conf:
+        return None
+    return got[0] == user
+
+
+@dataclass
+class Shared:
+    """One fact as it appeared across lanes: `text` is its first wording."""
+    text: str
+    lanes: list = field(default_factory=list)
+    variants: list = field(default_factory=list)
+
+
+def across_lanes(facts_by_lane: Mapping[Any, Sequence[str]], threshold: float = DEDUPE_SIM,
+                 lexical: Optional[float] = None) -> list[Shared]:
+    """Group the lanes' facts by restatement and say which lanes each appeared in, most lanes
+    first.
+
+    A fact joins the first group whose first wording it restates, by the same test as
+    `match_facts`: equal when normalised, or embedding cosine >= `threshold` (without the
+    embedder, `lexical_sim` >= `lexical` if given) and no name veto. That includes groups
+    from its own lane, so a lane that rewords a fact twice still counts once for it.
+
+    A fact found independently in several lanes is most likely about the user, not one
+    task: reinforcement counted across lanes instead of over time. Every fact is embedded
+    once. Never raises (an embedder failure compares strings)."""
+    items = [(lane, f) for lane, fs in facts_by_lane.items() for f in fs if (f or "").strip()]
+    if not items:
+        return []
+    texts = [f for _, f in items]
+    known = known_names(texts)
+    vectors = None
+    if embeddings.available():
+        try:
+            vectors = embeddings.encode(texts)
+        except Exception:
+            vectors = None
+    groups: list[Shared] = []
+    reps: list[int] = []                          # the item index of each group's first wording
+    by_norm: dict[str, int] = {}
+    said: set = set()                             # (lane, normalised text): a lane's exact repeats
+    for i, (lane, text) in enumerate(items):
+        if (lane, _norm(text)) in said:
+            continue
+        said.add((lane, _norm(text)))
+        g = by_norm.get(_norm(text))
+        if g is None and reps:
+            if vectors is not None:
+                scores = [float(s) for s in vectors[reps] @ vectors[i]]
+                limit = threshold
+            elif lexical is not None:
+                scores = [lexical_sim(text, texts[r], texts) for r in reps]
+                limit = lexical
+            else:
+                scores = []
+            for k in sorted(range(len(scores)), key=lambda k: -scores[k]):
+                if scores[k] < limit:
+                    break
+                if not _veto(text, texts[reps[k]], known):
+                    g = k
+                    break
+        if g is None:
+            g = len(groups)
+            groups.append(Shared(text))
+            reps.append(i)
+            by_norm[_norm(text)] = g
+        if lane not in groups[g].lanes:
+            groups[g].lanes.append(lane)
+        groups[g].variants.append(text)
+    return sorted(groups, key=lambda g: -len(g.lanes))

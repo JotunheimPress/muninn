@@ -123,7 +123,8 @@ def test_match_reports_the_repeated_item_and_the_veto_keeps_swaps(fake_embedder)
     assert facts.dedupe_facts([g.text for g in got], existing, 0.6) == ["Bill is her brother"]
 
 
-def test_without_embedder_lexical_is_off_unless_asked():
+def test_without_embedder_lexical_is_off_unless_asked(monkeypatch):
+    monkeypatch.setattr(embeddings, "available", lambda: False)   # even where the model is installed
     existing = ["Eli owns a dog named Biscuit"]
     reword = "Eli owns the dog called Biscuit"
     assert facts.dedupe_facts([reword], existing) == [reword]               # unchanged default

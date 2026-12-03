@@ -1,0 +1,92 @@
+"""A hand-built set of lanes for calibrating `lanes.related`: 4 related pairs and 2 loners,
+task-tool and role-play topics, 6 turns each. RELATED lists the pairs a user would link."""
+
+LANES = {
+    "deploy-keys": [
+        "I need to rotate the SSH deploy keys on our three web servers this week.",
+        "The old deploy key is still in the ops vault, should I revoke it first?",
+        "web-2 refused the new key, permission denied on authorized_keys.",
+        "Fixed it, the .ssh directory had the wrong owner after the restore.",
+        "Can we make the key rotation repeatable instead of doing it by hand?",
+        "Write down which servers have the new key so we can audit it later.",
+    ],
+    "ansible-deploy": [
+        "Our Ansible playbook for deploying the web app takes twenty minutes.",
+        "The deploy role copies SSH keys to every web server before the release.",
+        "Can the playbook skip servers that already run the current version?",
+        "The inventory lists web-1, web-2 and web-3 plus the staging host.",
+        "Add a handler so nginx reloads only when its config changes.",
+        "Run the deploy against staging first and stop if the health check fails.",
+    ],
+    "lisbon-trip": [
+        "We're planning a week in Lisbon in May, what neighbourhood should we stay in?",
+        "Alfama looks charming but the hills worry me with my knee.",
+        "Is the 28 tram worth it or is it just a tourist queue?",
+        "Book a day trip to Sintra, we want to see the Pena Palace.",
+        "What should we eat besides pastel de nata?",
+        "Find a hotel near Baixa with an elevator and a quiet room.",
+    ],
+    "portugal-docs": [
+        "My passport expires in August, is that enough for a trip to Portugal in May?",
+        "Do we need travel insurance that covers a knee injury in Portugal?",
+        "Our flights to Lisbon land late, can we take the metro from the airport?",
+        "Check whether my driving licence is valid for renting a car near Sintra.",
+        "List the documents to carry for the Lisbon hotel check-in.",
+        "Should we buy euros before the trip or use cards in Portugal?",
+    ],
+    "sourdough": [
+        "My sourdough starter smells like nail polish, is it dead?",
+        "I feed the starter once a day with rye and white flour.",
+        "The loaf came out flat and dense with a gummy crumb.",
+        "Should I raise the hydration to seventy-five percent?",
+        "How long should the dough proof in the fridge overnight?",
+        "My scoring tears instead of opening into an ear.",
+    ],
+    "bread-oven": [
+        "Is a Dutch oven worth buying for baking bread at home?",
+        "My oven only reaches 230 degrees, is that hot enough for a crusty loaf?",
+        "Should I preheat the cast iron pot with the oven for an hour?",
+        "The bottom of my loaves burns before the crust browns on top.",
+        "Would a baking steel give a better oven spring than a stone?",
+        "How do I add steam to a home oven without a combi setting?",
+    ],
+    "tavern-scene": [
+        "Mira slides into the corner booth of the Crooked Lantern and watches the door.",
+        "Eli orders two ales and asks the barkeep about a smuggler called Imra.",
+        "Imra's crew owes the harbour master a debt nobody dares to collect.",
+        "Mira notices a sailor with a ledger hidden under his coat.",
+        "The sailor bolts for the back door when Eli says Imra's name.",
+        "Mira pockets the torn page he dropped: a list of ships and dates.",
+    ],
+    "harbour-scene": [
+        "Eli chases the sailor down to the harbour where Imra's ships are moored.",
+        "The torn page matches a ship called the Grey Heron, due tonight.",
+        "Mira bribes a dockhand to learn which crate holds the stolen ledger.",
+        "Imra herself steps off the Grey Heron, flanked by two guards.",
+        "Eli bluffs that the harbour master already knows about the debt.",
+        "They slip away with the ledger as the tide turns.",
+    ],
+    "tax-return": [
+        "I need to file my tax return before the end of the month.",
+        "Can I deduct my home office if I only work from home three days a week?",
+        "I lost the receipt for the new laptop, what can I use instead?",
+        "My employer sent a corrected income statement after I had started.",
+        "How do I report the interest from my savings account?",
+        "Remind me which forms I still have to sign.",
+    ],
+    "python-tests": [
+        "Our pytest suite has a flaky test that fails one run in ten.",
+        "The fixture creates a temporary database but never closes the connection.",
+        "Should I mark the slow integration tests and skip them by default?",
+        "Mocking the clock makes the retry test pass but feels wrong.",
+        "How do I parametrize a test over three config files?",
+        "Coverage dropped after we split the utils module.",
+    ],
+}
+
+RELATED = {
+    frozenset({"deploy-keys", "ansible-deploy"}),
+    frozenset({"lisbon-trip", "portugal-docs"}),
+    frozenset({"sourdough", "bread-oven"}),
+    frozenset({"tavern-scene", "harbour-scene"}),
+}
