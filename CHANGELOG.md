@@ -21,6 +21,8 @@ Muninn is alpha: any release may change the API.
 - `facts.across_lanes` (which lanes a fact appeared in, restatements grouped) and
   `facts.about_user` (choice backend: about the user, or the task?): candidates for promotion
   to the commons, which the user confirms. `ABOUT_MIN` (0.7) is not measured yet.
+- `recall.passes_gate(sims)`: the relevance gate on its own, shared by `index_search` and
+  `lanes.related` (which reads the index once and scores every query in memory).
 
 ### Fixed
 - `test_without_embedder_lexical_is_off_unless_asked` turns the embedder off itself, so the suite

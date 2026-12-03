@@ -406,29 +406,58 @@ class Shared:
 
 def across_lanes(facts_by_lane: Mapping[Any, Sequence[str]], threshold: float = DEDUPE_SIM,
                  lexical: Optional[float] = None) -> list[Shared]:
-    """Group the lanes' facts by restatement (`match_facts`, with its name veto) and say
-    which lanes each appeared in, most lanes first.
+    """Group the lanes' facts by restatement and say which lanes each appeared in, most lanes
+    first.
+
+    A fact joins the first group whose first wording it restates, by the same test as
+    `match_facts`: equal when normalised, or embedding cosine >= `threshold` (without the
+    embedder, `lexical_sim` >= `lexical` if given) and no name veto. That includes groups
+    from its own lane, so a lane that rewords a fact twice still counts once for it.
 
     A fact found independently in several lanes is most likely about the user, not one
-    task: reinforcement counted across lanes instead of over time. Lanes are counted once
-    however often a lane repeats a fact. Never raises (an embedder failure compares strings)."""
+    task: reinforcement counted across lanes instead of over time. Every fact is embedded
+    once. Never raises (an embedder failure compares strings)."""
+    items = [(lane, f) for lane, fs in facts_by_lane.items() for f in fs if (f or "").strip()]
+    if not items:
+        return []
+    texts = [f for _, f in items]
+    known = known_names(texts)
+    vectors = None
+    if embeddings.available():
+        try:
+            vectors = embeddings.encode(texts)
+        except Exception:
+            vectors = None
     groups: list[Shared] = []
-    for lane, facts in facts_by_lane.items():
-        facts = [f for f in facts if (f or "").strip()]
-        if not facts:
+    reps: list[int] = []                          # the item index of each group's first wording
+    by_norm: dict[str, int] = {}
+    said: set = set()                             # (lane, normalised text): a lane's exact repeats
+    for i, (lane, text) in enumerate(items):
+        if (lane, _norm(text)) in said:
             continue
-        reps = [g.text for g in groups]
-        fresh: list[Shared] = []
-        for m in match_facts(facts, reps, threshold, lexical):
-            if m.index is not None:
-                g = groups[m.index]
-            elif m.repeat:
-                continue                              # the same lane said it twice
+        said.add((lane, _norm(text)))
+        g = by_norm.get(_norm(text))
+        if g is None and reps:
+            if vectors is not None:
+                scores = [float(s) for s in vectors[reps] @ vectors[i]]
+                limit = threshold
+            elif lexical is not None:
+                scores = [lexical_sim(text, texts[r], texts) for r in reps]
+                limit = lexical
             else:
-                g = Shared(m.text)
-                fresh.append(g)
-            if lane not in g.lanes:
-                g.lanes.append(lane)
-            g.variants.append(m.text)
-        groups.extend(fresh)
+                scores = []
+            for k in sorted(range(len(scores)), key=lambda k: -scores[k]):
+                if scores[k] < limit:
+                    break
+                if not _veto(text, texts[reps[k]], known):
+                    g = k
+                    break
+        if g is None:
+            g = len(groups)
+            groups.append(Shared(text))
+            reps.append(i)
+            by_norm[_norm(text)] = g
+        if lane not in groups[g].lanes:
+            groups[g].lanes.append(lane)
+        groups[g].variants.append(text)
     return sorted(groups, key=lambda g: -len(g.lanes))

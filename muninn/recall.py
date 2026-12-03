@@ -433,6 +433,16 @@ def _db_add(path, fresh, new_meta, replace_kind, limit, evict_kinds) -> bool:
     return True
 
 
+def passes_gate(sims, min_margin: float = None) -> bool:
+    """The relevance gate over one query's scores against the candidate entries: the best
+    must clear RECALL_MIN_SCORE and beat the median by the margin (see RECALL_MIN_MARGIN)."""
+    if len(sims) < RECALL_MIN_INDEX:
+        return False
+    margin = RECALL_MIN_MARGIN if min_margin is None else min_margin
+    best = float(sims.max())
+    return best >= RECALL_MIN_SCORE and best - float(np.median(sims)) >= margin
+
+
 def index_search(path, query: str, top_k: int = RECALL_TOP_K, where=None,
                  min_margin: float = None) -> list[dict]:
     """Top-k entries related to `query`, or [] if recall isn't applicable.
@@ -459,11 +469,9 @@ def index_search(path, query: str, top_k: int = RECALL_TOP_K, where=None,
         if len(meta) < RECALL_MIN_INDEX:
             return []
 
-        margin = RECALL_MIN_MARGIN if min_margin is None else min_margin
         qv = embeddings.encode([query], is_query=True)[0]
         sims = vectors @ qv
-        best = float(sims.max())
-        if best < RECALL_MIN_SCORE or best - float(np.median(sims)) < margin:
+        if not passes_gate(sims, min_margin):
             return []
 
         order = np.argsort(-sims)[:top_k]

@@ -216,3 +216,89 @@ def test_across_lanes_catches_rewordings_with_the_embedder(fake_embedder):
 
 def test_across_lanes_of_nothing():
     assert facts.across_lanes({}) == [] and facts.across_lanes({"a": ["", "  "]}) == []
+
+
+# --- review fixes --------------------------------------------------------------------------
+
+def test_a_witness_list_is_matched_by_name_not_by_substring():
+    ok = lanes.where("scene", witness="Ann")
+    assert not ok({"lane": "scene", "witnesses": "Annabel"})       # a string is not a list
+    assert not ok({"lane": "scene", "witnesses": ["Annabel"]})
+    assert ok({"lane": "scene", "witnesses": ("Ann",)})
+
+
+def test_an_excluded_lane_keeps_its_votes(tmp_path, fake_embedder):
+    path = tmp_path / "x.vec.npz"
+    entries = (
+        [{"text": t, "kind": "turn", "lane": "tavern"} for t in
+         ["The raven over the harbour", "A debt at the harbour", "The lantern at the harbour"]]
+        + [{"text": t, "kind": "turn", "lane": "harbour"} for t in
+           ["The raven over the harbour wall", "The debt paid at the harbour", "A lantern on the harbour"]]
+        + [{"text": t, "kind": "turn", "lane": "docks"} for t in
+           ["The raven by the ferry", "A debt to the ferry", "The lantern by the ferry"]]
+        + [{"text": t, "kind": "turn", "lane": "bakery"} for t in
+           ["The oven is hot today", "The flour is in the oven", "Rye flour for the oven"]]
+    )
+    assert recall.index_add(path, entries, max_vectors=None)
+    assert [r.lane for r in lanes.related(path, "tavern")] == ["harbour"]
+    # harbour already bridged: tavern's votes stay with it, not passed on to the docks
+    assert lanes.related(path, "tavern", exclude=["harbour"]) == []
+
+
+def test_short_turns_do_not_dilute_the_share(tmp_path, fake_embedder):
+    path = tmp_path / "s.vec.npz"
+    short = ["Absolutely, wonderful!", "Understood, thanks!!!!!", "Certainly, darling!!!!",
+             "Perfect, splendid!!!!!!", "Agreed, naturally!!!!!"]          # indexed, too short to ask
+    entries = (
+        [{"text": t, "kind": "turn", "lane": "tavern"} for t in
+         ["The raven over the harbour", "A debt at the harbour", "The lantern at the harbour", *short]]
+        + [{"text": t, "kind": "turn", "lane": "harbour"} for t in
+           ["The raven over the harbour wall", "The debt paid at the harbour", "A lantern on the harbour"]]
+        + [{"text": t, "kind": "turn", "lane": "bakery"} for t in
+           ["The oven is hot today", "The flour is in the oven", "Rye flour for the oven"]]
+    )
+    assert recall.index_add(path, entries, max_vectors=None)
+    got = lanes.related(path, "tavern")
+    assert [r.lane for r in got] == ["harbour"] and got[0].share == 1.0
+
+
+def test_entries_without_a_real_lane_never_collect_votes(tmp_path, fake_embedder):
+    path = _suggest_index(tmp_path)
+    recall.index_add(path, [{"text": t, "kind": "turn", "lane": None} for t in
+                            ["Mira saw the raven over the harbour", "The debt at the harbour"]],
+                     max_vectors=None)
+    assert all(r.lane is not None for r in lanes.related(path, "tavern"))
+    assert [r.lane for r in lanes.related(path, "tavern")] == ["harbour"]
+
+
+def test_search_fills_own_lane_hits_first(tmp_path, fake_embedder):
+    path = tmp_path / "o.vec.npz"
+    entries = (
+        [{"text": t, "kind": "turn", "lane": "tavern"} for t in
+         ["The tide and the raven", "The raven and the tide again", "Raven, tide, raven"]]
+        + [{"text": t, "kind": "turn", "lane": "harbour"} for t in
+           ["The tide turned at dawn", "The oven at the inn", "Flour for the inn", "The tax office"]]
+    )
+    assert recall.index_add(path, entries, max_vectors=None)
+    hits = lanes.search(path, "the tide and the raven", "harbour", ["tavern"], top_k=2)
+    assert [h["lane"] for h in hits] == ["harbour", "tavern"]
+
+
+def test_a_long_state_is_trimmed_not_the_lane_dropped():
+    block = lanes.bridge_block([LaneView("Deploy keys", state="x" * 300), TRIP], 120)
+    assert "[Deploy keys] Where things stand: xxx" in block and "…" in block
+    assert len(block) <= 120
+
+
+def test_notes_get_one_bullet():
+    block = lanes.bridge_block([LaneView("Ferry", "* Mira owes the ferryman\n• The tide is late")], 500)
+    assert block.splitlines()[2:] == ["- Mira owes the ferryman", "- The tide is late"]
+
+
+def test_across_lanes_joins_a_lanes_own_rewordings(fake_embedder):
+    got = facts.across_lanes({
+        "a": ["Pays the tax for the visa", "The tax and visa at the harbour"],   # one fact, twice
+        "b": ["Visa tax paid at the harbour"],
+        "c": ["The visa tax"],
+    }, threshold=0.8)
+    assert len(got) == 1 and got[0].lanes == ["a", "b", "c"]
