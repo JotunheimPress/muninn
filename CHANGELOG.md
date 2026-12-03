@@ -6,6 +6,8 @@ Muninn is alpha: any release may change the API.
 
 ## Unreleased
 
+## 0.1.0a5 - 2026-12-03
+
 ### Added
 - `examples/basic_chat.py` and `examples/memory_chat.py`: a plain chat with a summary fold, and
   the same chat on Muninn (window fitting, `fold.drive` + `rolling.fold`, a long-term facts list,
