@@ -7,7 +7,9 @@ Modules:
   context       the context window: effective size, token estimate, history fit
   fold          context-sized fold passes over a range of turns; `drive` runs them, whole turns only
   recall        embedding index per scope + the margin-gated relevance search
-  facts         semantic dedupe of candidate facts; what is worth reading, how long a fact lasts
+  lanes         memory lanes: lane/witness recall filters, bridges (one hop), bridged summaries, bridge suggestions
+  facts         semantic dedupe of candidate facts; what is worth reading, how long a fact lasts;
+                promotion candidates across lanes
   choice        the optional choice backend for decisions (a label and a confidence)
   embeddings    local BGE-small ONNX/CPU sentence embeddings (optional extra)
   emotion       emotion label sets and valence

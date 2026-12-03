@@ -4,12 +4,13 @@ backend (`muninn.choice`), which turns are worth reading for facts and how long 
 `match_facts` is the
 same comparison, but it also says WHICH stored item a candidate repeats, so the
 caller can reinforce it (`muninn.reinforce`) instead of losing the signal.
+`about_user` and `across_lanes` find candidates for the commons of the memory-lanes design.
 """
 from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Callable, Mapping, Optional, Sequence
 
@@ -364,3 +365,70 @@ def expires_from(text: str, now: datetime) -> datetime:
             end = datetime(year + (i == 12), i % 12 + 1, 1)          # the first of the month after
             return end + day
     return now + timedelta(days=DEFAULT_TIMEBOUND_DAYS)
+
+
+# --- promotion to the commons (issue #21, wiki "Memory Lanes") ------------------------------
+#
+# A fact extracted in one lane (conversation) stays in that lane. Facts about the USER rather
+# than the task go to the commons that every lane reads, but only when the user confirms:
+# these functions find the candidates and the evidence, they never promote anything.
+
+ABOUT_QUESTION = "Is this fact about the user themselves, or only about the task or conversation it came from?"
+ABOUT_LABELS = {
+    "user": "about the user: who they are, their preferences, setup, habits or standing "
+            "instructions, true whatever they are working on",
+    "task": "about one task or conversation: its details, data, steps, names or decisions",
+}
+# Not yet measured (no labelled set yet). Low enough to suggest, because the user confirms
+# every promotion; raise it if suggestions turn out to be noise.
+ABOUT_MIN = 0.7
+
+
+async def about_user(choose: Optional[choice.Choose], fact: str, *, question: str = ABOUT_QUESTION,
+                     labels: Mapping[str, str] = ABOUT_LABELS, user: str = "user",
+                     min_conf: float = ABOUT_MIN) -> Optional[bool]:
+    """True if the backend is sure (`min_conf`) `fact` is about the user, False if sure it is
+    about the task, None without a backend or a confident answer: then `across_lanes`
+    alone is the evidence."""
+    got = await choice.ask(choose, fact, question, labels)
+    if got is None or got[1] < min_conf:
+        return None
+    return got[0] == user
+
+
+@dataclass
+class Shared:
+    """One fact as it appeared across lanes: `text` is its first wording."""
+    text: str
+    lanes: list = field(default_factory=list)
+    variants: list = field(default_factory=list)
+
+
+def across_lanes(facts_by_lane: Mapping[Any, Sequence[str]], threshold: float = DEDUPE_SIM,
+                 lexical: Optional[float] = None) -> list[Shared]:
+    """Group the lanes' facts by restatement (`match_facts`, with its name veto) and say
+    which lanes each appeared in, most lanes first.
+
+    A fact found independently in several lanes is most likely about the user, not one
+    task: reinforcement counted across lanes instead of over time. Lanes are counted once
+    however often a lane repeats a fact. Never raises (an embedder failure compares strings)."""
+    groups: list[Shared] = []
+    for lane, facts in facts_by_lane.items():
+        facts = [f for f in facts if (f or "").strip()]
+        if not facts:
+            continue
+        reps = [g.text for g in groups]
+        fresh: list[Shared] = []
+        for m in match_facts(facts, reps, threshold, lexical):
+            if m.index is not None:
+                g = groups[m.index]
+            elif m.repeat:
+                continue                              # the same lane said it twice
+            else:
+                g = Shared(m.text)
+                fresh.append(g)
+            if lane not in g.lanes:
+                g.lanes.append(lane)
+            g.variants.append(m.text)
+        groups.extend(fresh)
+    return sorted(groups, key=lambda g: -len(g.lanes))

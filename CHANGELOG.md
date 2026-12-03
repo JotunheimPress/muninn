@@ -11,6 +11,16 @@ Muninn is alpha: any release may change the API.
   the same chat on Muninn (window fitting, `fold.drive` + `rolling.fold`, a long-term facts list,
   recall). They are the code of the wiki page "Adding Memory to a Basic Chat", and
   `tests/test_examples.py` runs them against a stub model.
+- `lanes`: the mechanics of the memory-lanes design (#21; wiki "Memory Lanes"). Recall entries
+  may carry `lane` and `witnesses`; `where` / `search` read a lane and its bridged lanes (own
+  lane first; untagged entries and walled lanes never). `Bridge` and `reach` (one hop, two-way
+  unless one-way), `bridge_block` (bridged lanes' summary and state within a budget) and
+  `related` (lanes to suggest as bridges, with evidence). `related` needs each lane's queries to
+  land in the other, both ways (`RELATED_MIN_SHARE` 0.4): on a hand-built set of 10 lanes it
+  found all 4 related pairs and nothing else, where counting every hit could not tell them apart.
+- `facts.across_lanes` (which lanes a fact appeared in, restatements grouped) and
+  `facts.about_user` (choice backend: about the user, or the task?): candidates for promotion
+  to the commons, which the user confirms. `ABOUT_MIN` (0.7) is not measured yet.
 
 ## 0.1.0a4 - 2026-12-02
 
