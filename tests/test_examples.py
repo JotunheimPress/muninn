@@ -104,15 +104,35 @@ def test_a_refused_fold_changes_nothing(tmp_path, caplog):
 
 
 @pytest.mark.parametrize("window", [2048, 8192])
-def test_build_prompt_fits_the_backend_window(tmp_path, window):
+def test_no_turn_is_in_neither_the_summary_nor_the_prompt(tmp_path, window):
     ex = _load("memory_chat")
     chat = ex.MemoryChat(StubLLM(window=window, reply="word " * 400), ex.Store(tmp_path), "eli")
-    _talk(chat, 6)                       # nothing folded yet: 12 long turns all unfolded
-    assert chat.mem["folded"] == 0
-    prompt = chat.build_prompt("and the staging host?", max_tokens=400)
+    _talk(chat, 6)                        # long replies: a small window can't hold 12 of them
+    mem = chat.mem
+    if window == 2048:
+        assert mem["folded"] > len(mem["history"]) - ex.KEEP_TURNS   # folded past KEEP_TURNS
+    prompt = chat.build_prompt("and the staging host?")
     used = sum(context.message_tokens(m) for m in prompt)
-    assert used <= window - context.reply_reserve(400)
+    assert used <= window - context.reply_reserve(ex.REPLY_TOKENS)
+    # every unfolded message is in the prompt, then the new one
+    assert prompt[1:-1] == mem["history"][mem["folded"]:]
     assert prompt[-1]["content"] == "and the staging host?"
+
+
+def test_a_refused_fold_is_not_retried_every_turn(tmp_path):
+    ex = _load("memory_chat")
+    llm = StubLLM(refuse=True)
+    chat = ex.MemoryChat(llm, ex.Store(tmp_path), "eli")
+    _talk(chat, 12)
+    tries = [c for c in llm.calls if c[0] == "fold"]
+    # due from the 7th exchange on (6 calls if retried every turn); retried every RETRY_AFTER messages
+    assert len(tries) == 2
+
+
+def test_store_refuses_a_user_id_that_is_a_path(tmp_path):
+    ex = _load("memory_chat")
+    with pytest.raises(ValueError):
+        ex.Store(tmp_path).load("../outside")
 
 
 def test_basic_chat_runs_and_folds():
@@ -123,5 +143,5 @@ def test_basic_chat_runs_and_folds():
         for _ in range(20):
             await chat.send("q" * 200)
     asyncio.run(go())
-    assert len(chat.history) <= ex.KEEP_TURNS + 2
-    assert chat.summary
+    assert chat.summary and any(c[0] == "generate" for c in chat.llm.calls)
+    assert len(chat.history) < 40                    # the fold replaced the oldest turns

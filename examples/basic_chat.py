@@ -21,7 +21,7 @@ class Chat:
 
     async def send(self, user_text):
         self.history.append({"role": "user", "content": user_text})
-        if len(render(self.history)) > MAX_HISTORY_CHARS:
+        if len(render(self.history)) > MAX_HISTORY_CHARS and len(self.history) > KEEP_TURNS:
             await self.fold()
         system = SYSTEM
         if self.summary:
