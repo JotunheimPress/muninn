@@ -6,6 +6,11 @@ Muninn is alpha: any release may change the API.
 
 ## Unreleased
 
+### Fixed
+- `embeddings` works with `tokenizers` 1.x, which dropped `enable_truncation` and `Tokenizer.encode`.
+  A fresh install picked 1.0.0 up, so every encode raised and semantic recall was silently off.
+  0.15 and later still work; the `embed` extra now stops below 2.
+
 ## 0.1.0a5 - 2026-12-03
 
 ### Added

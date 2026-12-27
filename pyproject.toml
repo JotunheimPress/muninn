@@ -30,7 +30,7 @@ Issues = "https://github.com/JotunheimPress/muninn/issues"
 [project.optional-dependencies]
 # Semantic recall + semantic dedupe. Without these (or without the baked model
 # files) both degrade to "no recall" and string-level dedupe.
-embed = ["onnxruntime>=1.17", "tokenizers>=0.15"]
+embed = ["onnxruntime>=1.17", "tokenizers>=0.15,<2"]
 test = ["pytest>=8"]
 
 [tool.setuptools]

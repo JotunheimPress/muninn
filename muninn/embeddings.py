@@ -53,7 +53,12 @@ def _load():
             if not available():
                 raise FileNotFoundError(f"embedding model not found at {MODEL_PATH}")
             tok = Tokenizer.from_file(TOKENIZER_PATH)
-            tok.enable_truncation(MAX_TOKENS)
+            if hasattr(tok, "compile"):   # tokenizers 1.x: a spec, compiled to encode
+                from tokenizers import Truncation
+                tok.truncation = Truncation(MAX_TOKENS)
+                tok = tok.compile()
+            else:
+                tok.enable_truncation(MAX_TOKENS)
             opts = ort.SessionOptions()
             opts.intra_op_num_threads = int(os.environ.get("EMBED_THREADS", "2"))
             _session = ort.InferenceSession(MODEL_PATH, opts,
